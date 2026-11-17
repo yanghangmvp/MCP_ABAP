@@ -11,7 +11,7 @@
 | 离线整包 | 含 `node_modules`，免 `npm install`、免外网，解压即用 | `releases/*.zip` |
 | 一键安装 | 生成 env（权限 600）+ 合并 `~/.workbuddy/mcp.json`（改动前自动备份） | `portable/install.mjs` |
 | 自检 | 验证 server 启动 / 工具数量 / 到 SAP 的端到端 SQL | `portable/verify.mjs` |
-| 作业脚本 | 13 个 ADT 直连脚本：回读源码、推源码、推文本元素、激活、查 dump、删探针 | `scripts/` |
+| 作业脚本 | 17 个 ADT 直连脚本：回读源码、推源码、推文本元素、激活、查 dump、删探针、CUA 登记、E2E 探针生成 | `scripts/` |
 | 公有云脚本 | 4 个 S/4HANA Cloud 专用：会话自动续期、SSO 免人工登录、推类/推 DDIC | `scripts/s4cloud/` |
 | 经验文档 | 写入铁律、踩坑清单、脚本手册、交付检查清单 | `docs/` |
 | 技能包 | 10 个可自动加载的 Agent Skill：BAPI **索引**（一个 BAPI 一个文件）、120 条踩坑库、报表推送、DDIC、CUA、TCODE、接口 JSON 等 | `skills/` |
@@ -123,7 +123,7 @@ node scripts/adt.js dumps
 | [01 · 部署指南](docs/01-部署指南.md) | 多系统/多集团、手动配置、报错对照表、自检排错 |
 | [02 · ADT 写入铁律](docs/02-ADT写入铁律.md) | 六条硬约束 + 「返回成功但数据没变」的判定手法 |
 | [03 · 踩坑清单](docs/03-踩坑清单.md) | 约 40 条「现象 → 根因 → 解法」，覆盖语法 / DDIC / FM / JSON 接口 / F4 / 探针 |
-| [04 · 作业脚本手册](docs/04-作业脚本手册.md) | 13 个脚本的用途、参数、示例与前置条件 |
+| [04 · 作业脚本手册](docs/04-作业脚本手册.md) | 17 个脚本的用途、参数、示例与前置条件 |
 | [05 · 交付流程与检查清单](docs/05-交付流程与检查清单.md) | 新项目开工到交付的五阶段 checklist |
 | [06 · S/4HANA 公有云实施记录](docs/06-S4HANA公有云实施记录.md) | ★ 公有云（ABAP Cloud）这条完全不同的路：SAML/IAS 通道、stateful 锁、语言版本禁用清单、CDS `LA(020)`、OData/EML 写法、性能与并发的实测结论 |
 
@@ -189,7 +189,7 @@ MCP_ABAP/
 ├── portable/                 便携包可读源码（bin / dist / install / verify / env 模板 / 文档）
 │   └── env/                  OP 连接配置（入库只有 *.env.example；公有云配置在运行时目录 env/s4cloud/）
 ├── releases/                 离线整包 zip（含 node_modules）
-├── scripts/                  13 个 ADT 直连作业脚本（On-Premise）
+├── scripts/                  17 个 ADT 直连作业脚本（On-Premise）
 │   └── s4cloud/             4 个公有云专用脚本（SSO 续期 / 推类 / 推 DDIC）
 ├── skills/                   10 个可自动加载的 Agent Skill（BAPI 索引含 18 个分册、120 条踩坑库）
 ├── examples/                 项目作业总纲示例档案（脱敏，抄结构不抄约定）
