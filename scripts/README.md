@@ -6,7 +6,7 @@
 
 ```bash
 # 1. 连接配置（从模板复制后填真实值，不要提交）
-cp portable/env/dev.env.example portable/env/dev.env && chmod 600 portable/env/dev.env
+cp portable/env/onprem/dev.env.example portable/env/onprem/dev.env && chmod 600 portable/env/onprem/dev.env
 
 # 2. 依赖（releases/ 的整包已含 node_modules，源码部署需装一次）
 cd portable && npm install --omit=dev && cd ..

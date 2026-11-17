@@ -3,7 +3,7 @@
  * mcp-abap-adt 绿色版 —— 一键接入 WorkBuddy
  *
  * 作用：
- *   1. 生成 env/<系统名>.env（写入你的 SAP 地址/集团/账号密码，不随包外传）
+ *   1. 生成 env/onprem/<系统名>.env（写入你的 SAP 地址/集团/账号密码，不随包外传）
  *   2. 把 MCP 条目合并进 ~/.workbuddy/mcp.json（改动前自动备份）
  *
  * 用法（在本脚本所在目录执行）：
@@ -73,7 +73,9 @@ if (/[\u4e00-\u9fa5\s]/.test(PKG_DIR)) {
 
 // ---------- 常量 ----------
 const WB_CONFIG = path.join(os.homedir(), '.workbuddy', 'mcp.json'); // 注意：无点前缀的 mcp.json
-const ENV_DIR = path.join(PKG_DIR, 'env');
+// 配置目录分家：本脚本只处理 On-Premise（账号密码直连），固定写 env/onprem/。
+// 公有云（ABAP Cloud）配置在 env/s4cloud/，需先跑 SSO 换会话，不归本脚本管。
+const ENV_DIR = path.join(PKG_DIR, 'env', 'onprem');
 const ENV_TPL = path.join(ENV_DIR, 'dev.env.example');
 const BIN = path.join(PKG_DIR, 'bin', 'mcp-abap-adt.js');
 

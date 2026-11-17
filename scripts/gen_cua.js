@@ -9,7 +9,7 @@
  * 做四件事：
  *   1. 读 scripts/cua/config/<PROG>.json（按钮清单：功能码 / 文字 / 图标 / 信息文本）
  *   2. 注入模板 scripts/cua/ZCUA_APPLY.tpl.abap → _build/ZCUA_APPLY.abap
- *   3. 推送并激活到 SAP（$TMP，集团取 env/dev.env）
+ *   3. 推送并激活到 SAP（$TMP，集团取 env/onprem/dev.env）
  *   4. 运行 ZCUA_APPLY，校验 write rc=0 且回读四项全 Y
  *
  * pfno（功能键号）与 but_no（按钮序号）**不用配**，ABAP 侧自动分配：

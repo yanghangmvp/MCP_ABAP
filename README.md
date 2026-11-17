@@ -27,7 +27,7 @@
 
 ## 路线 A：只要 MCP，最快上线（推荐）
 
-1. 下载 `releases/mcp-abap-adt-portable-v7.0.3-20261023.zip`（约 10 MB）。
+1. 下载 `releases/mcp-adt-7.0.3.zip`（约 10 MB）。
 2. 解压到**固定的短路径**，解压后不要再挪动（配置里写的是绝对路径）：
    - Windows：`C:\tools\mcp-abap-adt\`
    - macOS / Linux：`~/tools/mcp-abap-adt/`
@@ -42,7 +42,7 @@ node install.mjs --name=dev \
   --pass=YOUR_PASSWORD
 ```
 
-   也可以直接 `node install.mjs` 交互式填写（密码不回显）。脚本会生成 `env/dev.env` 并把 `adt-dev` 合并进 `~/.workbuddy/mcp.json`。
+   也可以直接 `node install.mjs` 交互式填写（密码不回显）。脚本会生成 `env/onprem/dev.env` 并把 `adt-dev` 合并进 `~/.workbuddy/mcp.json`。
 4. **完全退出并重启** WorkBuddy，到连接器/MCP 管理页对 `adt-dev` 点「信任」。只关窗口不生效。
 5. 自检：
 
@@ -70,7 +70,7 @@ cd MCP_ABAP
 cd portable && npm install --omit=dev
 ```
 
-然后在 `portable/` 里跑一次 `install.mjs --name=dev ...`。生成的 `portable/env/dev.env` 同时供 MCP Server 和 `scripts/` 使用；脚本默认读它，也可用 `SAP_ENV_FILE` 指向别的环境文件。
+然后在 `portable/` 里跑一次 `install.mjs --name=dev ...`。生成的 `portable/env/onprem/dev.env` 同时供 MCP Server 和 `scripts/` 使用；脚本默认读它，也可用 `SAP_ENV_FILE` 指向别的环境文件。
 
 ```bash
 # 回读现网源码（改任何既有对象前的第一步）
@@ -100,7 +100,7 @@ node scripts/adt.js dumps
       "command": "/absolute/path/to/node",
       "args": [
         "/absolute/path/to/mcp-abap-adt/bin/mcp-abap-adt.js",
-        "--env-path=/absolute/path/to/env/dev.env",
+        "--env-path=/absolute/path/to/env/onprem/dev.env",
         "--exposition=readonly,high"
       ],
       "env": {
@@ -162,7 +162,7 @@ cp -r skills/sap-* ~/.workbuddy/skills/     # 装进 WorkBuddy
 
 ## 安全与合规
 
-- `portable/env/*.env` 含明文凭据，**已在 `.gitignore` 中排除**，权限 600；不要提交、不要贴进 issue、不要写进交付物。
+- `portable/env/onprem/*.env` 含明文凭据，**已在 `.gitignore` 中排除**，权限 600；不要提交、不要贴进 issue、不要写进交付物。
 - **OP 与公有云配置分目录存放**，不共用同一个 `*.env`：
 
   ```
@@ -187,8 +187,10 @@ MCP_ABAP/
 ├── NOTICE.md                 上游溯源 / 版本 / 改动清单
 ├── LICENSE                   上游 MIT 许可（保留原版权声明）
 ├── portable/                 便携包可读源码（bin / dist / install / verify / env 模板 / 文档）
-│   └── env/                  OP 连接配置（入库只有 *.env.example；公有云配置在运行时目录 env/s4cloud/）
-├── releases/                 离线整包 zip（含 node_modules）
+│   └── env/
+│       ├── onprem/           OP 连接配置（入库只有 *.env.example）
+│       └── s4cloud/          公有云配置模板（会话与 IAS 登录态在运行时生成，不入库）
+├── releases/                 离线整包 zip（含 node_modules，命名 mcp-adt-<版本>.zip）
 ├── scripts/                  17 个 ADT 直连作业脚本（On-Premise）
 │   └── s4cloud/             4 个公有云专用脚本（SSO 续期 / 推类 / 推 DDIC）
 ├── skills/                   10 个可自动加载的 Agent Skill（BAPI 索引含 18 个分册、120 条踩坑库）

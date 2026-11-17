@@ -17,7 +17,7 @@ const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'dev.env');
  *   node scripts/adt.js dumps [user] [top]     # 列最近短转储（ST22）
  *   node scripts/adt.js dump "<dump_id>"       # 读某条短转储全文
  *
- * 集团：默认取 portable/env/dev.env 的 SAP_CLIENT，可用 SAP_CLIENT_OVERRIDE 覆盖
+ * 集团：默认取 portable/env/onprem/dev.env 的 SAP_CLIENT，可用 SAP_CLIENT_OVERRIDE 覆盖
  *   SAP_CLIENT_OVERRIDE=300 node scripts/adt.js query "..."
  *
  * 短转储排查套路：接口跑出 500 时，用 dumps 拿到 id，再 dump 读全文，

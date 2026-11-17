@@ -129,10 +129,10 @@ ZFID001A 状态里的按钮**全部消失**。原因是 `RSMPE_BUT` 没有自己
 
 ```bash
 node scripts/<生成器>.js                    # 1. 源码 + 文本元素 + CUA 配置
-SRC_FILE=$PWD/FICO/ZFID001B_付款审批.abap SAP_ENV_FILE=$PWD/portable/env/dev.env \
+SRC_FILE=$PWD/FICO/ZFID001B_付款审批.abap SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env \
   node scripts/push_prog_source.js           # 2. 推源码并激活
-SAP_ENV_FILE=$PWD/portable/env/dev.env PROGS=B,C,D node scripts/push_textelements.js   # 3. 文本元素（推完必须单独激活，见 `sap-abap-prog-push-run/references/text-elements.md` §6.0）
-SAP_ENV_FILE=$PWD/portable/env/dev.env node scripts/gen_cua.js                          # 4. GUI 状态
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env PROGS=B,C,D node scripts/push_textelements.js   # 3. 文本元素（推完必须单独激活，见 `sap-abap-prog-push-run/references/text-elements.md` §6.0）
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/gen_cua.js                          # 4. GUI 状态
 ```
 
 **新程序交付清单里必须有第 4 步** —— 不做这一步，程序能跑但工具栏一个自定义按钮都没有。
@@ -147,14 +147,14 @@ SAP_ENV_FILE=$PWD/portable/env/dev.env node scripts/gen_cua.js                  
 | `scripts/ZTEST_CUA_WRITE.abap`  | 初版手写工具（`LT_TARGET` 写死在 ABAP 里，`C_DO_WRITE` 控开关）。仍可用，但新程序走 `gen_cua.js`      |
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/dev.env node scripts/adt.js run ZTEST_CUA_GEN
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/adt.js run ZTEST_CUA_GEN
 ```
 
 **`ZCUA_APPLY` 本身已内置 `RS_CUA_GET_FUNCTIONS` 复核**（第 7 步），所以日常不需要另外跑 `ZTEST_CUA_GEN`。
 
 > 集团：CUA 数据跨集团（`EUDB` 无 MANDT），所以在 100 里跑 `gen_cua.js` 登记，300 同样生效。  
 > 但 `ZCUA_APPLY` / `ZTEST_CUA_*` 这些 `$TMP` **程序对象**是按集团的 —— 要换集团跑得先按  
-> `awk '{if($0~/^SAP_CLIENT=/)print "SAP_CLIENT=300"; else print}' env/dev.env > /tmp/sap300.env && chmod 600 /tmp/sap300.env` 生成环境文件再推。
+> `awk '{if($0~/^SAP_CLIENT=/)print "SAP_CLIENT=300"; else print}' env/onprem/dev.env > /tmp/sap300.env && chmod 600 /tmp/sap300.env` 生成环境文件再推。
 
 ## 2. 登记一个自定义功能码 = 往 4 张表各加 1 行
 

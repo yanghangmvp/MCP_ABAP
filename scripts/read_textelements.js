@@ -7,9 +7,9 @@ const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'dev.env');
  * 只读：拉取程序**激活版**文本元素（文本符号 / 选择文本）并打印，便于核对与 grep。
  *
  * 用法：
- *   SAP_ENV_FILE=$PWD/portable/env/dev.env node scripts/read_textelements.js ZMY_PROG symbols
- *   SAP_ENV_FILE=$PWD/portable/env/dev.env node scripts/read_textelements.js ZMY_PROG selections
- *   SAP_ENV_FILE=$PWD/portable/env/dev.env node scripts/read_textelements.js ZMY_PROG symbols --active
+ *   SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/read_textelements.js ZMY_PROG symbols
+ *   SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/read_textelements.js ZMY_PROG selections
+ *   SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/read_textelements.js ZMY_PROG symbols --active
  *
  * 为什么需要它：push_textelements.js 的回读只打印**前几行预览**并只给总行数，
  *   无法确认某个符号是否真的被删掉。本脚本把全文打到 stdout，可直接 grep。

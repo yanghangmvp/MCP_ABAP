@@ -7,7 +7,7 @@ const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'dev.env');
 /**
  * 一次性 MCP 工具调用脚本：通过 stdio 拉起 mcp-abap-adt 服务器并调用指定工具。
  * 用法:
- *   SAP_ENV_FILE=$PWD/portable/env/dev.env \
+ *   SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env \
  *   node call-adt-tool.js <ToolName> '<json-args>'
  */
 const path = require('node:path');

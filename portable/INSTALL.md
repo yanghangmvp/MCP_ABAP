@@ -56,7 +56,7 @@ node install.mjs --name=dev \
 
 脚本会做两件事：
 
-1. 生成 `env/dev.env`（权限 600，只有你可读）
+1. 生成 `env/onprem/dev.env`（权限 600，只有你可读）
 2. 把条目合并进 `~/.workbuddy/mcp.json`（**改动前自动备份**为 `mcp.json.bak.<时间戳>`）
 
 想接多套系统（dev / qas / prd），换个 `--name` 再跑一次即可，互不覆盖。
@@ -139,14 +139,20 @@ node verify.mjs --name=dev --sql="SELECT mandt, mtext FROM t000"
 
 ```
 mcp-abap-adt/
-├── bin/mcp-abap-adt.js   ← MCP 入口（stdio 传输）
-├── dist/                 ← 编译产物
-├── node_modules/         ← 依赖（已扁平化打包，无需联网安装）
-├── env/dev.env.example   ← 配置样例
-├── install.mjs           ← 一键写入 WorkBuddy 配置
-├── verify.mjs            ← 自检
-└── TOOLS.md              ← 暴露的 ADT 工具名列表
+├── bin/mcp-abap-adt.js          ← MCP 入口（stdio 传输）
+├── dist/                        ← 编译产物
+├── node_modules/                ← 依赖（已扁平化打包，无需联网安装）
+├── env/
+│   ├── onprem/dev.env.example   ← On-Premise 配置样例（本脚本生成的就是这种）
+│   ├── s4cloud/                 ← 公有云配置样例（s4cloud.env / ias.env）
+│   └── README.md                ← 两套配置为什么分开放
+├── install.mjs                  ← 一键写入 WorkBuddy 配置（只处理 On-Premise）
+├── verify.mjs                   ← 自检
+└── TOOLS.md                     ← 暴露的 ADT 工具名列表
 ```
+
+> 公有云（ABAP Cloud）不走 `install.mjs`：它需要先跑浏览器 SSO 换会话，
+> 配置放 `env/s4cloud/`，步骤见仓库 `scripts/s4cloud/README.md`。
 
 其他命令：
 
