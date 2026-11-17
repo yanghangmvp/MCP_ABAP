@@ -384,7 +384,7 @@ POST /sap/bc/adt/deletion/check
 | 创建者 + 传输请求 | `GET /sap/bc/adt/oo/classes/<name>/includes/main/versions` → `author` / `version`（工作台请求号） |
 
 实测 `responsible` 与 `lockUser` **是同一个用户**（就是我们 SSO 登进来的那个），
-对象挂在自动生成的工作台请求（如 `XFCK900761`）下 —— 即**锁是我们自己那次失败创建泄漏的**，
+对象挂在自动生成的工作台请求（如 `XFCK9xxxxx`）下 —— 即**锁是我们自己那次失败创建泄漏的**，
 不是被别的同事占用。同一用户来自**另一个会话**的锁，ADT 一样拒（`ExceptionResourceNoAccess`）。
 
 ### 处理办法（按优先级）
