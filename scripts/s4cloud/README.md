@@ -1,0 +1,87 @@
+# scripts/s4cloud/ · S/4HANA Cloud 公有云通道
+
+On-Premise 那套脚本走 **Basic Auth**；公有云走 **SAML/IAS → reentrance ticket → 会话 Cookie**，且必须 HTTP/2 + `stateful` 头。
+两者不能混用，所以单独放一目录。
+
+配套阅读：[docs/06-S4HANA公有云实施记录.md](../../docs/06-S4HANA公有云实施记录.md)、
+技能 [sap-s4hana-cloud-adt-connect](../../skills/sap-s4hana-cloud-adt-connect/SKILL.md)。
+
+## 前置
+
+```bash
+# 依赖：Playwright（自动登录用）+ 一个 ABAP Cloud 租户的 IAS 账号
+npm i playwright playwright-core
+
+# 目录约定（S4_ROOT 可改）
+$S4_ROOT/env/ias.env                  # IAS_USER=... / IAS_PASSWORD=...（权限 600，顶格写，不能带 #）
+$S4_ROOT/env/.s4cloud-session         # 080 会话，脚本自动生成
+$S4_ROOT/env/.s4cloud-session-100     # 100 会话
+$S4_ROOT/env/.ias-profile/            # IAS 登录态（Playwright 持久化 profile）
+```
+
+> **`env/` 必须进 `.gitignore`**。库里只放模板 `ias.env.example`。
+
+## 四个脚本
+
+| 脚本 | 职责 | 典型用法 |
+|---|---|---|
+| `s4-session.sh` | 检查会话；无效则调自动登录续期。退出码即状态 | `./s4-session.sh 080` / `./s4-session.sh 100 --force` |
+| `s4cloud-sso-auto.js` | Playwright 持久化 profile 免人工登录，截获 reentrance ticket，用 `MYSAPSSO2` 头打 `-api` 域名换会话 Cookie | 一般不直接调，由 `s4-session.sh` 拉起 |
+| `push_class.py` | 推类 / 结构 / 表类型 / 数据元素：`LOCK → PUT → 语法检查 → 激活 → UNLOCK`，一条命令 | 见下 |
+| `push_ddic.py` | 批量建 DDIC 结构 / 表类型（blueSource + `builtInType` 等 ADT 细节已封装） | 见下 |
+
+### push_class.py
+
+```bash
+# 推类源码（对象已归属某个请求时必须带 --corr，否则 409 锁冲突）
+python3 push_class.py --kind cls  --class ZZCL_STDAPI_MM001 --file X.abap \
+        --base https://my000000-api.s4hana.sapcloud.cn --client 080 --corr XFCK9xxxxx
+
+# 推 DDIC 结构（结构 PUT 必须带 corrNr，不带会报 "Parameter corrNr could not be found"）
+python3 push_class.py --kind stru --class ZZS_MM008_IN --file ZZS_MM008_IN.ddl \
+        --base https://my000000-api.s4hana.sapcloud.cn --client 080 --corr XFCK9xxxxx
+
+# 只差最后一步：先 dry-run 看会发什么请求
+python3 push_class.py --kind cls --class Z --file X.abap --base ... --dry-run
+```
+
+`--kind` 取 `cls` / `stru` / `tabl` / `dtel` / `tt`；`--no-activate` 只写不激活。
+
+### push_ddic.py
+
+```bash
+python3 push_ddic.py --type stru --name ZZS_MM008_IN --file ZZS_MM008_IN.ddl \
+        --package ZZSTDAPI --description "供应商主数据接口-传入结构" \
+        --base https://my000000-api.s4hana.sapcloud.cn --client 080
+```
+
+## 环境变量
+
+| 变量 | 作用 |
+|---|---|
+| `S4_ROOT` | 工作根目录（含 `env/`、`scripts/`），默认 `~/ABAP-AI` |
+| `S4_SESSION` | 直接指定会话文件，覆盖 `S4_ROOT/env/.s4cloud-session` |
+| `S4_DEV_API` / `S4_DEV_UI` | 开发 client 域名（默认占位 `my000000`） |
+| `S4_TEST_API` / `S4_TEST_UI` | 配置测试 client 域名（默认占位 `my000001`） |
+| `PW_CHROME` | 指定浏览器可执行文件；Playwright 版本与已下载 chromium 不匹配时用 |
+
+## 排查顺序（照这个来，别一上来怀疑权限）
+
+| 现象 | 真因 | 处置 |
+|---|---|---|
+| `423` + `invalid lock handle` | 没带 `X-sap-adt-sessiontype: stateful`，或 Cookie 未跟随 `Set-Cookie` | 先查这两个，不是授权问题 |
+| `403` / `RS_ACCESS_PERMISSION` / `S_DEVELOP` | 八成是 URL 拼错（`MODIFY?s...`、`&` 与 `?` 混用） | 打印实际 URL 逐字核对 |
+| `406` 但对象明明锁上了 | LOCK 的 `Accept` 缺 datatype | `application/vnd.sap.as+xml;charset=utf-8;dataname=com.sap.adt.lock.result` |
+| `EU510 使用者 X 当前编辑 Y` | 上次失败泄漏的锁，或持锁直接激活 | 先 `_action=UNLOCK` 再 activate |
+| `activationExecuted="false"` | 源码与激活版一致，SAP 跳过激活 | **不算失败**，只看 body 里 `type="E"` |
+| `MODIFICATION_SUPPORT=NoModification` | ADT 声明，与权限无关 | stateful 会话下 PUT 照样 200 |
+| `401 Anmeldung fehlgeschlagen` | 会话真过期 | 跑 `s4-session.sh` |
+
+## 未随包提供（按需自建）
+
+早期还有一批直连脚本（`adt-push-h2.js` / `adt-activate.js` / `adt-check.js` / `adt-h2-read.js` / `sso-browser.js` /
+`s4cloud-adt-proxy.js` / `s4-inject-proxy.js` / `s4-preview.js`），它们是打通通道过程中的实验链：
+HTTP/2 单连接推源码、语法检查、通道诊断、免密取票、会话注入代理、本地预览转发。
+
+**现在 `push_class.py` + `s4-session.sh` 已覆盖主要用途**，代理那条路（给 MCP 注入 Cookie）也已被"直接读会话文件打 `-api`
+域名"取代，因此不再随包维护。需要时按 `docs/06` 第 10 节的清单自己重写，逻辑都是现成的。

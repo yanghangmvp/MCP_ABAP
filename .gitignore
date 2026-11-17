@@ -4,6 +4,11 @@ portable/env/*.env
 **/*.env
 !**/*.env.example
 
+# 公有云会话文件与 IAS 登录态（脚本自动生成，等同凭据）
+**/.s4cloud-session*
+**/.ias-profile*/
+**/sso-result.log
+
 # 依赖与构建产物
 node_modules/
 *.log

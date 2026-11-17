@@ -20,7 +20,7 @@ cp -r skills/sap-* ~/.workbuddy/skills/
 | [sap-ddic-object-ops](sap-ddic-object-ops/SKILL.md) | 域 / 数据元素 / 表 / 结构 / 表类型的建与改；主册给铁律、动作序列、卡住速查、建对象脚本的四种范式，另四册：建表 / 字段建模 / 结构改造 / 删除与 E071 | 191 行 + 4 册 432 行 |
 | [sap-export-column-mapping](sap-export-column-mapping/SKILL.md) | 导出 Excel 列 ↔ 源码字段的映射判定（「比值对撞 + 总量二次确认」四步法）；主册是四步法与踩坑案例，另四册是 FAGLFLEXT 复现 → 恒等式定位 → ACDOCA 核对 → 导出指引的连续取证链 | 156 行 + 4 册 574 行 |
 | [sap-cua-gui-status-functions](sap-cua-gui-status-functions/SKILL.md) | GUI 状态功能码自动登记（`gen_cua.js` 配置驱动），绕开 SE41 人工操作 | 329 行 |
-| [sap-s4hana-cloud-adt-connect](sap-s4hana-cloud-adt-connect/SKILL.md) | 接 S/4HANA Cloud 公有云：SSO→reentrance ticket→会话注入；公有云写对象的坑 | 294 行 |
+| [sap-s4hana-cloud-adt-connect](sap-s4hana-cloud-adt-connect/SKILL.md) | 接 S/4HANA Cloud 公有云：SSO→reentrance ticket→会话；会话无人值守续期；写对象的锁/406/EU510 排错；ABAP Cloud 语言版本禁用清单 | 425 行 |
 | [sap-json-interface-mapping](sap-json-interface-mapping/SKILL.md) | 接口 JSON 键名命中契约：`name_mappings` 大小写、`compress` 丢空值、三形态探针 | 174 行 |
 | [sap-tcode-create](sap-tcode-create/SKILL.md) | 批量建事务码：`RPY_TRANSACTION_INSERT` + `ststc_c_type_report` 常量 | 161 行 |
 | [sap-dump-to-excel-cell](sap-dump-to-excel-cell/SKILL.md) | 从 short dump 反查「上传 Excel 哪一行哪一列出错」，给出可操作的 Excel 行列坐标 | 144 行 |

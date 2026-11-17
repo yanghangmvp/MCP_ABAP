@@ -80,9 +80,24 @@ node scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 | `probe_dtel_validate.js` | 直探 ADT `dataelements/validation` 真实响应 | `adt_ddic.js` |
 | `gen_zfid001x.js` | 某程序族的源码+文本+配置生成器 | `gen_cua.js` |
 | `upd_zsfii006_out_v11.js` | 结构改字段的锚点替换范式 | `adt_ddic.js` |
-| `s4cloud-sso.js` | S/4 公有云 SSO 换会话 | `sap-s4hana-cloud-adt-connect` |
-| `s4cloud-adt-proxy.js` | 公有云会话注入代理 | 同上 |
-| `s4cloud-write-class.js` | 公有云写类（含重试） | 同上 |
+| `s4cloud-sso.js` | S/4 公有云 SSO 换会话（早期人工取票版） | 已被 `s4cloud/s4cloud-sso-auto.js` 取代 |
+| `s4cloud-adt-proxy.js` | 公有云会话注入代理（给 MCP 用） | 已弃用，改为直接读会话文件打 `-api` 域名 |
+| `s4cloud-write-class.js` | 公有云写类（含锁重试） | 已被 `s4cloud/push_class.py` 取代 |
+
+## 公有云（S/4HANA Cloud）走另一个目录
+
+上面这些脚本全部假设 **Basic Auth + On-Premise**。公有云租户的 ADT 走
+`浏览器 SSO(SAML→IAS) → reentrance ticket → 会话 Cookie`，且必须 HTTP/2 + `stateful` 头，
+两者不能混用 —— 见 **[s4cloud/](s4cloud/README.md)**：
+
+| 脚本 | 用途 |
+|---|---|
+| `s4cloud/s4-session.sh` | 会话检查 + 无人值守自动续期 |
+| `s4cloud/s4cloud-sso-auto.js` | Playwright 持久化 profile 自动登录，截获票据换会话 |
+| `s4cloud/push_class.py` | 类 / 结构 / 表类型 / 数据元素全流程推送（`--kind`） |
+| `s4cloud/push_ddic.py` | 批量建 DDIC 结构 / 表类型 |
+
+背景与踩坑全景：[docs/06-S4HANA公有云实施记录.md](../docs/06-S4HANA公有云实施记录.md)。
 
 ## 约定
 

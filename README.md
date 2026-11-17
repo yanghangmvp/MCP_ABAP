@@ -12,6 +12,7 @@
 | 一键安装 | 生成 env（权限 600）+ 合并 `~/.workbuddy/mcp.json`（改动前自动备份） | `portable/install.mjs` |
 | 自检 | 验证 server 启动 / 工具数量 / 到 SAP 的端到端 SQL | `portable/verify.mjs` |
 | 作业脚本 | 13 个 ADT 直连脚本：回读源码、推源码、推文本元素、激活、查 dump、删探针 | `scripts/` |
+| 公有云脚本 | 4 个 S/4HANA Cloud 专用：会话自动续期、SSO 免人工登录、推类/推 DDIC | `scripts/s4cloud/` |
 | 经验文档 | 写入铁律、踩坑清单、脚本手册、交付检查清单 | `docs/` |
 | 技能包 | 10 个可自动加载的 Agent Skill：BAPI **索引**（一个 BAPI 一个文件）、120 条踩坑库、报表推送、DDIC、CUA、TCODE、接口 JSON 等 | `skills/` |
 | 示例档案 | 一份真实项目作业总纲的脱敏版：开工前必问的 8 件事 + 填好的样例 | `examples/` |
@@ -19,6 +20,8 @@
 **适用范围**：On-Premise ECC / S/4HANA + Basic Auth + ADT（S_ADT_RES 权限）+ Node.js >= 22；客户端以 WorkBuddy 为主，stdio 配置同样适用于其他 MCP 客户端。
 
 **不适用范围**：BTP / ABAP Cloud 的 JWT、service key 认证（上游支持，本包未随包验证）；Kerberos SSO（为压缩路径深度已移除可选原生依赖，可 `npm i kerberos` 补回）。
+
+**公有云（ABAP Cloud / Public Edition）另有一套独立通道**：不走 Basic Auth，而是 `浏览器 SSO(SAML→IAS) → reentrance ticket → 会话 Cookie`，且必须 HTTP/2 + `stateful` 头。脚本在 `scripts/s4cloud/`，全景见 [docs/06](docs/06-S4HANA公有云实施记录.md)。
 
 ---
 
@@ -122,6 +125,7 @@ node scripts/adt.js dumps
 | [03 · 踩坑清单](docs/03-踩坑清单.md) | 约 40 条「现象 → 根因 → 解法」，覆盖语法 / DDIC / FM / JSON 接口 / F4 / 探针 |
 | [04 · 作业脚本手册](docs/04-作业脚本手册.md) | 13 个脚本的用途、参数、示例与前置条件 |
 | [05 · 交付流程与检查清单](docs/05-交付流程与检查清单.md) | 新项目开工到交付的五阶段 checklist |
+| [06 · S/4HANA 公有云实施记录](docs/06-S4HANA公有云实施记录.md) | ★ 公有云（ABAP Cloud）这条完全不同的路：SAML/IAS 通道、stateful 锁、语言版本禁用清单、CDS `LA(020)`、OData/EML 写法、性能与并发的实测结论 |
 
 ---
 
@@ -144,7 +148,7 @@ cp -r skills/sap-* ~/.workbuddy/skills/     # 装进 WorkBuddy
 | `sap-tcode-create` | 批量建事务码 |
 | `sap-dump-to-excel-cell` | 从 short dump 反查 Excel 出错单元格 |
 | `sap-export-column-mapping` | 导出列 ↔ 源码字段映射（数据对撞，不按标签猜） |
-| `sap-s4hana-cloud-adt-connect` | ADT 接 S/4HANA Cloud 公有云的认证链路与写对象坑 |
+| `sap-s4hana-cloud-adt-connect` | ADT 接 S/4HANA Cloud 公有云：SAML/IAS 认证链路、会话无人值守续期、写对象的锁与 406/EU510 排错、ABAP Cloud 语言版本禁用清单 |
 
 技能原文写于真实客户项目，发布版已做**客户名 / 内网地址 / 账号 / 传输号 / 人名 / 本地路径**的泛化替换，技术判断与结构未改。对照表见 [skills/README.md](skills/README.md)。
 
@@ -174,7 +178,8 @@ MCP_ABAP/
 ├── LICENSE                   上游 MIT 许可（保留原版权声明）
 ├── portable/                 便携包可读源码（bin / dist / install / verify / env 模板 / 文档）
 ├── releases/                 离线整包 zip（含 node_modules）
-├── scripts/                  13 个 ADT 直连作业脚本
+├── scripts/                  13 个 ADT 直连作业脚本（On-Premise）
+│   └── s4cloud/             4 个公有云专用脚本（SSO 续期 / 推类 / 推 DDIC）
 ├── skills/                   10 个可自动加载的 Agent Skill（BAPI 索引含 18 个分册、120 条踩坑库）
 ├── examples/                 项目作业总纲示例档案（脱敏，抄结构不抄约定）
 └── docs/                     部署、铁律、踩坑、脚本、交付流程

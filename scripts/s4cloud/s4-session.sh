@@ -1,0 +1,68 @@
+#!/bin/bash
+# 确保 S/4HANA Cloud 的 ADT 会话可用；过期就自动续期（无需人工登录）。
+#
+# 用法：
+#   ./s4-session.sh              # client 080（开发，可写）
+#   ./s4-session.sh 100          # client 100（配置测试，只读）
+#   ./s4-session.sh 080 --force  # 强制换新会话
+#
+# 环境变量（都可覆盖，脚本里不写死任何真实租户）：
+#   S4_ROOT       工作根目录，含 env/ 与 scripts/，默认 $HOME/ABAP-AI
+#   S4_DEV_API    开发 client 的 -api 域名，默认 https://my000000-api.s4hana.sapcloud.cn
+#   S4_DEV_UI     开发 client 的 UI 域名
+#   S4_TEST_API   配置测试 client 的 -api 域名，默认 https://my000001-api.s4hana.sapcloud.cn
+#   S4_TEST_UI    配置测试 client 的 UI 域名
+#
+# 退出码：0 会话可用；1 续期失败（详情 /tmp/s4-session-refresh.log）
+set -u
+
+CLIENT="${1:-080}"
+FORCE="${2:-}"
+DIR="${S4_ROOT:-$HOME/ABAP-AI}"
+
+DEV_API="${S4_DEV_API:-https://my000000-api.s4hana.sapcloud.cn}"
+DEV_UI="${S4_DEV_UI:-https://my000000.s4hana.sapcloud.cn}"
+TEST_API="${S4_TEST_API:-https://my000001-api.s4hana.sapcloud.cn}"
+TEST_UI="${S4_TEST_UI:-https://my000001.s4hana.sapcloud.cn}"
+
+if [ "$CLIENT" = "100" ]; then
+  SESSION="$DIR/env/.s4cloud-session-100"
+  PROFILE="$DIR/env/.ias-profile-100"
+  API="$TEST_API"
+  UI="$TEST_UI"
+else
+  SESSION="$DIR/env/.s4cloud-session"
+  PROFILE="$DIR/env/.ias-profile"
+  API="$DEV_API"
+  UI="$DEV_UI"
+fi
+
+check() {
+  [ -s "$SESSION" ] || return 1
+  local code
+  # 沙箱/公司代理会拦 SAP 域名，这里显式清空代理变量
+  code=$(env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy \
+    curl -s -o /dev/null -w '%{http_code}' --max-time 25 \
+    -H "Cookie: $(cat "$SESSION")" -H 'Accept: application/atomsvc+xml' \
+    "$API/sap/bc/adt/discovery?sap-client=$CLIENT" 2>/dev/null)
+  [ "$code" = "200" ]
+}
+
+if [ "$FORCE" != "--force" ] && check; then
+  echo "[s4-session] client=$CLIENT 会话有效，无需续期"
+  exit 0
+fi
+
+echo "[s4-session] client=$CLIENT 会话无效或已过期，自动续期中…"
+node "$DIR/scripts/s4cloud-sso-auto.js" --headless \
+  --client "$CLIENT" --session "$SESSION" --profile "$PROFILE" \
+  --api "$API" --ui "$UI" --wait=90000 >/tmp/s4-session-refresh.log 2>&1
+rc=$?
+
+if [ "${rc}" -eq 0 ] && check; then
+  echo "[s4-session] 已续期并复测通过"
+  exit 0
+fi
+
+echo "[s4-session] 自动续期失败（退出码 ${rc}），详情：/tmp/s4-session-refresh.log"
+exit 1
