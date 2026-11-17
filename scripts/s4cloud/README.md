@@ -12,14 +12,21 @@ On-Premise 那套脚本走 **Basic Auth**；公有云走 **SAML/IAS → reentran
 # 依赖：Playwright（自动登录用）+ 一个 ABAP Cloud 租户的 IAS 账号
 npm i playwright playwright-core
 
-# 目录约定（S4_ROOT 可改）
-$S4_ROOT/env/ias.env                  # IAS_USER=... / IAS_PASSWORD=...（权限 600，顶格写，不能带 #）
-$S4_ROOT/env/.s4cloud-session         # 080 会话，脚本自动生成
-$S4_ROOT/env/.s4cloud-session-100     # 100 会话
-$S4_ROOT/env/.ias-profile/            # IAS 登录态（Playwright 持久化 profile）
+# 目录约定（S4_ROOT 可改）—— 公有云配置独占 env/s4cloud/，不与 OP 混放
+$S4_ROOT/env/s4cloud/ias.env               # IAS_USER=... / IAS_PASSWORD=...（权限 600，顶格写，不能带 #）
+$S4_ROOT/env/s4cloud/s4cloud.env           # 租户域名 / 通信用户 / OAuth client（令牌脚本读它）
+$S4_ROOT/env/s4cloud/.s4cloud-session      # 080 会话，脚本自动生成
+$S4_ROOT/env/s4cloud/.s4cloud-session-100  # 100 会话
+$S4_ROOT/env/s4cloud/.ias-profile/         # IAS 登录态（Playwright 持久化 profile）
+$S4_ROOT/env/s4cloud/.ias-profile-100/     # 100 的登录态
+
+# OP 配置另放 env/onprem/，两套互不覆盖：
+$S4_ROOT/env/onprem/dev.env                # Basic Auth 连接参数
 ```
 
 > **`env/` 必须进 `.gitignore`**。库里只放模板 `ias.env.example`。
+> 分开的理由很实际：公有云这套是"会话 Cookie + 浏览器登录态"，过期就重写；OP 那套是"账号密码 + 集团"，
+> 长期不变。混在一个目录里，清理会话文件时容易顺手删掉 OP 的 `dev.env`。
 
 ## 四个脚本
 
@@ -60,7 +67,8 @@ python3 push_ddic.py --type stru --name ZZS_MM008_IN --file ZZS_MM008_IN.ddl \
 | 变量 | 作用 |
 |---|---|
 | `S4_ROOT` | 工作根目录（含 `env/`、`scripts/`），默认 `~/ABAP-AI` |
-| `S4_SESSION` | 直接指定会话文件，覆盖 `S4_ROOT/env/.s4cloud-session` |
+| `S4_ENV_DIR` | 公有云配置目录，默认 `S4_ROOT/env/s4cloud` |
+| `S4_SESSION` | 直接指定会话文件，覆盖 `S4_ROOT/env/s4cloud/.s4cloud-session` |
 | `S4_DEV_API` / `S4_DEV_UI` | 开发 client 域名（默认占位 `my000000`） |
 | `S4_TEST_API` / `S4_TEST_UI` | 配置测试 client 域名（默认占位 `my000001`） |
 | `PW_CHROME` | 指定浏览器可执行文件；Playwright 版本与已下载 chromium 不匹配时用 |

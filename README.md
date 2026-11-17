@@ -163,6 +163,16 @@ cp -r skills/sap-* ~/.workbuddy/skills/     # 装进 WorkBuddy
 ## 安全与合规
 
 - `portable/env/*.env` 含明文凭据，**已在 `.gitignore` 中排除**，权限 600；不要提交、不要贴进 issue、不要写进交付物。
+- **OP 与公有云配置分目录存放**，不共用同一个 `*.env`：
+
+  ```
+  <WORK_ROOT>/env/
+  ├── onprem/     # OP：Basic Auth，账号密码 + 集团，长期不变
+  └── s4cloud/    # 公有云：会话 Cookie + IAS 登录态，会过期、被脚本自动重写
+  ```
+
+  理由：公有云那半边每次续期都覆盖写，混在 OP 目录里清理时容易连带删掉 `dev.env`。
+  公有云脚本默认读 `${S4_ENV_DIR:-<S4_ROOT>/env/s4cloud}`，可用 `S4_ENV_DIR` 覆盖。
 - 写 SAP 前先查锁、先留 backup；能 dry-run 就 dry-run。生产系统慎用写类工具。
 - 本仓库**不含**任何客户业务源码、功能说明书、测试报告或真实连接信息。作业脚本已做路径自适应与对象名泛化。
 - 源码基于 MIT 协议的 [`fr0ster/mcp-abap-adt`](https://github.com/fr0ster/mcp-abap-adt) v7.0.3。上游已迭代到 19.x，本包**锁版本不跟随升级**（升级需重跑工具集回归）。溯源与改动清单见 [NOTICE.md](NOTICE.md)、[LICENSE](LICENSE)。
@@ -177,6 +187,7 @@ MCP_ABAP/
 ├── NOTICE.md                 上游溯源 / 版本 / 改动清单
 ├── LICENSE                   上游 MIT 许可（保留原版权声明）
 ├── portable/                 便携包可读源码（bin / dist / install / verify / env 模板 / 文档）
+│   └── env/                  OP 连接配置（入库只有 *.env.example；公有云配置在运行时目录 env/s4cloud/）
 ├── releases/                 离线整包 zip（含 node_modules）
 ├── scripts/                  13 个 ADT 直连作业脚本（On-Premise）
 │   └── s4cloud/             4 个公有云专用脚本（SSO 续期 / 推类 / 推 DDIC）

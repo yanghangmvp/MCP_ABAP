@@ -8,6 +8,7 @@
 #
 # 环境变量（都可覆盖，脚本里不写死任何真实租户）：
 #   S4_ROOT       工作根目录，含 env/ 与 scripts/，默认 $HOME/ABAP-AI
+#   S4_ENV_DIR    公有云配置目录，默认 $S4_ROOT/env/s4cloud（OP 配置在 env/onprem/，两套分开）
 #   S4_DEV_API    开发 client 的 -api 域名，默认 https://my000000-api.s4hana.sapcloud.cn
 #   S4_DEV_UI     开发 client 的 UI 域名
 #   S4_TEST_API   配置测试 client 的 -api 域名，默认 https://my000001-api.s4hana.sapcloud.cn
@@ -25,14 +26,17 @@ DEV_UI="${S4_DEV_UI:-https://my000000.s4hana.sapcloud.cn}"
 TEST_API="${S4_TEST_API:-https://my000001-api.s4hana.sapcloud.cn}"
 TEST_UI="${S4_TEST_UI:-https://my000001.s4hana.sapcloud.cn}"
 
+# 公有云配置独占 env/s4cloud/：ias.env、s4cloud.env、会话、IAS 登录态都在这里
+ENV_DIR="${S4_ENV_DIR:-$DIR/env/s4cloud}"
+
 if [ "$CLIENT" = "100" ]; then
-  SESSION="$DIR/env/.s4cloud-session-100"
-  PROFILE="$DIR/env/.ias-profile-100"
+  SESSION="$ENV_DIR/.s4cloud-session-100"
+  PROFILE="$ENV_DIR/.ias-profile-100"
   API="$TEST_API"
   UI="$TEST_UI"
 else
-  SESSION="$DIR/env/.s4cloud-session"
-  PROFILE="$DIR/env/.ias-profile"
+  SESSION="$ENV_DIR/.s4cloud-session"
+  PROFILE="$ENV_DIR/.ias-profile"
   API="$DEV_API"
   UI="$DEV_UI"
 fi

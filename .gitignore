@@ -1,3 +1,8 @@
+# 配置目录约定：env/onprem/（OP）与 env/s4cloud/（公有云）分开
+# 下方 **/*.env 已覆盖两者；这里显式声明，防止后来人合并成一个目录
+env/onprem/
+env/s4cloud/
+
 # SAP 连接配置：含明文凭据，绝不入库
 portable/env/*.env
 !portable/env/*.env.example

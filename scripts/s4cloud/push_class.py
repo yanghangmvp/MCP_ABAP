@@ -7,7 +7,7 @@
   python3 push_class.py --file ZZCL_IMP_PROCESS_MM001.abap \
       --class ZZCL_IMP_PROCESS_MM001 --base https://my000000-api.s4hana.sapcloud.cn --client 080
 
-  可选 --user/--password 走 basic auth；不给则读 env/.s4cloud-session 的会话 Cookie。
+  可选 --user/--password 走 basic auth；不给则读 env/s4cloud/.s4cloud-session 的会话 Cookie。
 
 流程：csrf -> LOCK -> PUT -> 语法检查 -> ACTIVATE -> UNLOCK
 
@@ -40,7 +40,11 @@ import urllib.parse
 import urllib.request
 
 LOCK_ACCEPT = 'application/vnd.sap.as+xml;charset=utf-8;dataname=com.sap.adt.lock.result'
-SESSION_FILE = os.path.expanduser(os.environ.get('S4_SESSION') or '~/ABAP-AI/env/.s4cloud-session')
+
+# 公有云配置独占 env/s4cloud/（OP 的 Basic Auth 配置在 env/onprem/，两套分开）
+_S4_ROOT = os.path.expanduser(os.environ.get('S4_ROOT') or '~/ABAP-AI')
+ENV_DIR = os.environ.get('S4_ENV_DIR') or os.path.join(_S4_ROOT, 'env', 's4cloud')
+SESSION_FILE = os.environ.get('S4_SESSION') or os.path.join(ENV_DIR, '.s4cloud-session')
 
 
 class Adt:

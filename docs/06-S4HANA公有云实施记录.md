@@ -22,8 +22,8 @@
 
 | Client | 角色 | 能否改代码 | 会话文件 |
 |---|---|---|---|
-| `080` | 开发 client（ABAP Environment） | ✅ 唯一可写 | `env/.s4cloud-session` |
-| `100` | 配置测试 client | ❌ 403 `ExceptionResourceNoAccess` | `env/.s4cloud-session-100` |
+| `080` | 开发 client（ABAP Environment） | ✅ 唯一可写 | `env/s4cloud/.s4cloud-session` |
+| `100` | 配置测试 client | ❌ 403 `ExceptionResourceNoAccess` | `env/s4cloud/.s4cloud-session-100` |
 
 三条已验证事实：
 
@@ -75,6 +75,38 @@ scripts/s4-session.sh 080 --force
 
 判据：`discovery` 返回 `application/atomsvc+xml` 且 Cookie 里有 `SAP_SESSIONID`。
 **`nodestructure` 返回 405/403 不代表会话坏**，别拿它当判据。
+
+### 1.4 配置目录：公有云与 OP 必须分开放
+
+一次现场踩到的教训：OP 的 `dev.env`、公有云的 `ias.env` / `s4cloud.env` / 会话文件 / 浏览器登录态全堆在
+`env/` 一个目录里。公有云那部分**每次续期都会重写**，清理时很容易连 OP 的 `dev.env` 一起删掉；
+反过来，给 OP 换环境时也容易把公有云会话覆盖掉。所以从这一版起按用途分目录：
+
+```text
+<WORK_ROOT>/env/
+├── onprem/                  # OP：Basic Auth，账号密码 + 集团，长期不变
+│   ├── dev.env
+│   ├── qas.env
+│   └── gsdev.env
+└── s4cloud/                 # 公有云：会话 + 登录态，会过期、会被重写
+    ├── s4cloud.env          # 租户域名 / 通信用户 / OAuth client
+    ├── ias.env              # IAS_USER / IAS_PASSWORD（权限 600）
+    ├── .s4cloud-session     # 080 会话，脚本生成
+    ├── .s4cloud-session-100 # 100 会话
+    ├── .ias-profile/        # 080 的 IAS 登录态（Playwright profile）
+    └── .ias-profile-100/    # 100 的
+```
+
+约定：
+
+| 项 | 规则 |
+|---|---|
+| 公有云脚本默认路径 | `${S4_ENV_DIR:-<S4_ROOT>/env/s4cloud}`；`s4-session.sh`、`s4cloud-sso-auto.js`、`push_class.py` 一致 |
+| OP 脚本默认路径 | `SAP_ENV_FILE`（默认 `<MCP_ROOT>/env/onprem/dev.env`，本仓库安装包内为 `portable/env/`） |
+| 入库 | `env/` 整个目录不入库，只放 `.example`；OP 与公有云的模板也分开放 |
+| 不该做的事 | 不要把公有云会话文件放进 OP 配置目录，也不要让两套共用同一个 `*.env` |
+
+判断归属很简单：**会过期、会被脚本自动重写的是公有云；填一次管半年的是 OP。**
 
 ---
 

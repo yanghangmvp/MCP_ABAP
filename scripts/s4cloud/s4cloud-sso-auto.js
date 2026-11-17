@@ -10,7 +10,7 @@
  *   1. 第一次（profile 为空）需要人工在弹窗里登录一次；
  *   2. 之后只要 IAS 的 SSO Cookie 还有效，脚本打开票据页就会自动跳回，
  *      全程无人值守，自己建好 ADT 会话并写入会话文件。
- *   3. 若提供了 env/ias.env（IAS_USER / IAS_PASSWORD），连登录页也自动填表提交。
+ *   3. 若提供了 env/s4cloud/ias.env（IAS_USER / IAS_PASSWORD），连登录页也自动填表提交。
  *
  * 用法：
  *   node s4cloud-sso-auto.js                      # 有头，缺登录时留窗口给人操作
@@ -41,7 +41,8 @@ const CLIENT = argOf('client', process.env.S4_CLIENT || '080');
 const UI_HOST = argOf('ui', process.env.S4_UI_HOST || 'https://my000000.s4hana.sapcloud.cn');
 const API_HOST = argOf('api', process.env.S4_API_HOST || 'https://my000000-api.s4hana.sapcloud.cn');
 const ENV_DIR = process.env.S4_ENV_DIR
-  || require('node:path').join(process.env.S4_ROOT || require('node:os').homedir() + '/ABAP-AI', 'env');
+  || require('node:path').join(process.env.S4_ROOT || require('node:os').homedir() + '/ABAP-AI',
+                              'env', 's4cloud');
 const SESSION_FILE = argOf('session', process.env.S4_SESSION || path.join(ENV_DIR, '.s4cloud-session'));
 const PROFILE = argOf('profile', process.env.S4_PROFILE || path.join(ENV_DIR, '.ias-profile'));
 const IAS_ENV = argOf('ias-env', path.join(ENV_DIR, 'ias.env'));

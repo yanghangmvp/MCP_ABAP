@@ -50,11 +50,14 @@ ABAP     重定向回 redirect-url?reentrance-ticket=<票据>              ← �
 
 ### 实现：`scripts/s4cloud-sso-auto.js`（Playwright 持久化 profile）
 
+> **配置分两个目录，别混放**：公有云的全部在 `env/s4cloud/`（会话、登录态会过期被重写）；
+> OP 的 Basic Auth 配置在 `env/onprem/`（填一次管半年）。清理会话时误删 OP 配置是踩过的坑。
+
 | 组件 | 位置 |
 |---|---|
-| 浏览器 profile（存 IAS 登录态） | `env/.ias-profile`（100 用 `.ias-profile-100`） |
-| IAS 账号密码 | `env/ias.env` 的 `IAS_USER` / `IAS_PASSWORD`（权限 600） |
-| 会话文件 | `env/.s4cloud-session`（100 用 `.s4cloud-session-100`） |
+| 浏览器 profile（存 IAS 登录态） | `env/s4cloud/.ias-profile`（100 用 `.ias-profile-100`） |
+| IAS 账号密码 | `env/s4cloud/ias.env` 的 `IAS_USER` / `IAS_PASSWORD`（权限 600） |
+| 会话文件 | `env/s4cloud/.s4cloud-session`（100 用 `.s4cloud-session-100`） |
 
 流程：打开票据页 → 若 IAS 未登录则自动填表提交 → 截获 `reentrance-ticket` →
 `MYSAPSSO2` 打 `-api` 域名建会话 → 写会话文件。实测有登录态时 **2.8 秒**跑完。
@@ -78,7 +81,7 @@ ABAP     重定向回 redirect-url?reentrance-ticket=<票据>              ← �
 
 ### 凭据维护
 
-`env/ias.env` 里两行**必须顶格写、不能带 `#`**（模板注释形式会被读到空值，实测踩过）：
+`env/s4cloud/ias.env` 里两行**必须顶格写、不能带 `#`**（模板注释形式会被读到空值，实测踩过）：
 
 ```
 IAS_USER=xxx@xxx
@@ -133,8 +136,8 @@ python3 ~/.workbuddy/skills/sap-s4hana-cloud-adt-connect/scripts/push_class.py \
 
 | Client | 主机 | 角色 | 能否改代码 | 会话文件 |
 |---|---|---|---|---|
-| 080 | `my000000-api.s4hana.sapcloud.cn` | **开发 client** | ✅ 唯一可写处 | `env/.s4cloud-session` |
-| 100 | `my000001-api.s4hana.sapcloud.cn` | **配置测试 client** | ❌ 403 `ExceptionResourceNoAccess` | `env/.s4cloud-session-100` |
+| 080 | `my000000-api.s4hana.sapcloud.cn` | **开发 client** | ✅ 唯一可写处 | `env/s4cloud/.s4cloud-session` |
+| 100 | `my000001-api.s4hana.sapcloud.cn` | **配置测试 client** | ❌ 403 `ExceptionResourceNoAccess` | `env/s4cloud/.s4cloud-session-100` |
 
 必须记住的三条：
 
@@ -273,11 +276,11 @@ Partner Demo / TDD 套餐（产品号 8012331）与客户侧 3SL 都是同构的
 [每天/会话过期后]
   node scripts/s4cloud-sso.js
     → 打印一条 URL，浏览器打开（建议无痕，用带开发权限的用户登录）
-    → 脚本抓到票据后立刻建会话，写出 env/.s4cloud-session
+    → 脚本抓到票据后立刻建会话，写出 env/s4cloud/.s4cloud-session
   node scripts/s4cloud-adt-proxy.js 9797 &        # 代理常驻，现读会话文件，刷新无需重启
 ```
 
-`env/s4cloud.env`（MCP 用的配置）：
+`env/s4cloud/s4cloud.env`（MCP 用的配置）：
 
 ```ini
 SAP_URL=http://127.0.0.1:9797
