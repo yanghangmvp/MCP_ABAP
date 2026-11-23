@@ -1,16 +1,3 @@
-/**
- * GetTableIndexes — list a table's secondary indexes and their field lists.
- *
- * This is the only way to answer "does this table have an index?" through ADT:
- * DD12L is refused by the ADT Data Preview, and the index collection's `$values`
- * resource answers 405 for GET. The indexes are TABL/DTI children of the table
- * in `/repository/nodestructure`, and each one's field list lives in its JSON
- * source.
- *
- * A missing index never produces an error, only a slower system, so a read tool
- * is the only thing that can turn "someone must remember" into something a
- * checklist can verify.
- */
 import type { HandlerContext } from '../../../lib/handlers/interfaces';
 export declare const TOOL_DEFINITION: {
     readonly name: "GetTableIndexes";

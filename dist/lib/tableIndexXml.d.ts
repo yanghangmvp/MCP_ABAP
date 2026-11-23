@@ -1,45 +1,3 @@
-/**
- * Table secondary indexes (SE11 "Indexes", DDIC object type TABL/DTI).
- *
- * WHY IN-REPO: the adt-clients dep has no wrapper for indexes at all, and until
- * now there was no way through this MCP to create one — or even to find out
- * whether a table HAS one, since DD12L is not exposed by the ADT Data Preview.
- * A missing index never raises an error; it only makes a job slower, which is
- * close to impossible to attribute months later. So the read tool matters as
- * much as the write one.
- *
- * THE CONTRACT, read live from /sap/bc/adt/discovery and from SAP's own indexes
- * on DM2/310 (S/4HANA 2023 FPS02):
- *
- *   collection   /sap/bc/adt/ddic/db/indexes
- *   media type   application/vnd.sap.adt.blues.v1+xml   (metadata)
- *   object URI   /sap/bc/adt/ddic/db/indexes/{table}~{id}   ('~' is %7e)
- *   source URI   {object}/source/main                    (application/JSON)
- *   templates    {object_name}{?corrNr,lockHandle,version,accessMode,_action}
- *
- * The metadata is a `blue:blueSource`; the FIELD LIST lives in the JSON source,
- * whose schema is SAP's own published `tabl/indx-v1.json`:
- *
- *   { "formatVersion": "1",
- *     "header": { "description": "...", "originalLanguage": "en" },
- *     "uniqueIndex": false, "bufferIndexOnly": false, "textIndex": false,
- *     "indexFields": [ { "fieldName": "MANDT" } ] }
- *
- * `bufferIndexOnly` is SAP's "index not on the database, only for the ABAP table
- * buffer" flag (DD12L-DBINDEX territory); `uniqueIndex` is UNIQUEFLAG.
- *
- * TWO OPERATIONAL FACTS that cost a probe each and shape the handlers:
- *
- *  1. AN INDEX WITH NO FIELDS BLOCKS ITS TABLE'S ACTIVATION —
- *     `[E] Index ZMCP_IDXPROBE-VER does not contain fields` was enough to make
- *     the TABLE fail to activate. So the field list must be written before
- *     anything is activated, and a half-created index is not merely untidy, it
- *     breaks the table.
- *  2. THE INDEX AND ITS TABLE MUST BE ACTIVATED TOGETHER. Activating the index
- *     alone fails with `Table ... is not active in ABAP Dictionary`, and
- *     activating the table alone fails on the empty index. Passing both object
- *     references in one activation call succeeds.
- */
 export declare const CT_TABLE_INDEX = "application/vnd.sap.adt.blues.v1+xml";
 export declare const TABLE_INDEX_TYPE = "TABL/DTI";
 /** The index source is JSON, not DDL — the atom:link advertises application/json. */
@@ -106,5 +64,13 @@ export interface TableIndexListEntry {
     uri: string;
     description: string;
 }
+/**
+ * Extract the index children of a table from a `/repository/nodestructure`
+ * response.
+ *
+ * This is the only way found to enumerate a table's indexes: DD12L is refused by
+ * the ADT Data Preview, and the index collection's `$values` resource answers
+ * 405 for GET. The nodestructure lists them as TABL/DTI children of TABL/DT.
+ */
 export declare function parseTableIndexNodes(xml: string): TableIndexListEntry[];
 //# sourceMappingURL=tableIndexXml.d.ts.map

@@ -1,4 +1,13 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.CT_TABLE_INDEX_SOURCE = exports.TABLE_INDEX_TYPE = exports.CT_TABLE_INDEX = void 0;
+exports.tableIndexName = tableIndexName;
+exports.tableIndexUri = tableIndexUri;
+exports.tableUri = tableUri;
+exports.buildTableIndexCreateXml = buildTableIndexCreateXml;
+exports.buildTableIndexSource = buildTableIndexSource;
+exports.parseTableIndexSource = parseTableIndexSource;
+exports.parseTableIndexNodes = parseTableIndexNodes;
 /**
  * Table secondary indexes (SE11 "Indexes", DDIC object type TABL/DTI).
  *
@@ -41,15 +50,6 @@
  *     activating the table alone fails on the empty index. Passing both object
  *     references in one activation call succeeds.
  */
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.CT_TABLE_INDEX_SOURCE = exports.TABLE_INDEX_TYPE = exports.CT_TABLE_INDEX = void 0;
-exports.tableIndexName = tableIndexName;
-exports.tableIndexUri = tableIndexUri;
-exports.tableUri = tableUri;
-exports.buildTableIndexCreateXml = buildTableIndexCreateXml;
-exports.buildTableIndexSource = buildTableIndexSource;
-exports.parseTableIndexSource = parseTableIndexSource;
-exports.parseTableIndexNodes = parseTableIndexNodes;
 const adtObjectOps_1 = require("./adtObjectOps");
 const utils_1 = require("./utils");
 exports.CT_TABLE_INDEX = 'application/vnd.sap.adt.blues.v1+xml';
@@ -148,14 +148,6 @@ function parseTableIndexSource(raw) {
         return null;
     }
 }
-/**
- * Extract the index children of a table from a `/repository/nodestructure`
- * response.
- *
- * This is the only way found to enumerate a table's indexes: DD12L is refused by
- * the ADT Data Preview, and the index collection's `$values` resource answers
- * 405 for GET. The nodestructure lists them as TABL/DTI children of TABL/DT.
- */
 /** Decode the XML entities in element text — these come from raw regex reads. */
 function decodeXmlText(text) {
     return (text
@@ -166,9 +158,18 @@ function decodeXmlText(text) {
         // & last, so a literal "&amp;lt;" is not turned into "<".
         .replace(/&amp;/g, '&'));
 }
+/**
+ * Extract the index children of a table from a `/repository/nodestructure`
+ * response.
+ *
+ * This is the only way found to enumerate a table's indexes: DD12L is refused by
+ * the ADT Data Preview, and the index collection's `$values` resource answers
+ * 405 for GET. The nodestructure lists them as TABL/DTI children of TABL/DT.
+ */
 function parseTableIndexNodes(xml) {
     const entries = [];
-    const nodes = (xml ?? '').match(/<SEU_ADT_REPOSITORY_OBJ_NODE>[\s\S]*?<\/SEU_ADT_REPOSITORY_OBJ_NODE>/g) ?? [];
+    const nodes = (xml ?? '').match(/<SEU_ADT_REPOSITORY_OBJ_NODE>[\s\S]*?<\/SEU_ADT_REPOSITORY_OBJ_NODE>/g) ??
+        [];
     for (const node of nodes) {
         if (!/<OBJECT_TYPE>TABL\/DTI<\/OBJECT_TYPE>/.test(node))
             continue;

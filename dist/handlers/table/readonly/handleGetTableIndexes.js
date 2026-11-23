@@ -1,4 +1,7 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.TOOL_DEFINITION = void 0;
+exports.handleGetTableIndexes = handleGetTableIndexes;
 /**
  * GetTableIndexes — list a table's secondary indexes and their field lists.
  *
@@ -12,9 +15,6 @@
  * is the only thing that can turn "someone must remember" into something a
  * checklist can verify.
  */
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.TOOL_DEFINITION = void 0;
-exports.handleGetTableIndexes = handleGetTableIndexes;
 const clients_1 = require("../../../lib/clients");
 const tableIndexXml_1 = require("../../../lib/tableIndexXml");
 const utils_1 = require("../../../lib/utils");
