@@ -1,28 +1,3 @@
-/**
- * Message class (MSAG) message-list editing.
- *
- * WHY: `UpdateMessageClass` has whole-set REPLACE semantics — the caller sends
- * the complete message list and it becomes the new list. To add one message to a
- * 109-message class the caller must therefore re-emit all 109 by hand, and a
- * caller-assembled whole-set replace is exactly the shape that silently drops
- * one element. A lost message TEXT is invisible until some branch raises it.
- *
- * So the single-message operations read the CURRENT list from SAP, change one
- * entry, and write the list back. The caller never has to hold the other 108,
- * which means it cannot lose them.
- *
- * Two details that make the round trip work at all:
- *
- *  - `mc:selfexplainatory` (SAP's spelling, with the typo) is an attribute
- *    string "true"/"false". `GetMessageClass` used to return it AS a string
- *    while `UpdateMessageClass` declared a boolean, so the documented
- *    read-modify-resend loop did not round-trip cleanly. Everything here uses a
- *    real boolean and converts at the XML boundary.
- *  - the root open tag and `adtcore:packageRef` of the existing document are
- *    PRESERVED verbatim. They carry the namespaces, master language and package,
- *    and rebuilding them from guesses is how a write loses attributes nobody
- *    notices for months.
- */
 export interface MessageEntry {
     msgno: string;
     text: string;

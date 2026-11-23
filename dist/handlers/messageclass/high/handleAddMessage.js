@@ -1,10 +1,4 @@
 "use strict";
-/**
- * AddMessage — add one message to a message class (SE91).
- *
- * The message list is read from SAP and written back with one entry changed, so
- * the caller never holds the messages it is not touching. See editMessageCore.
- */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TOOL_DEFINITION = void 0;
 exports.handleAddMessage = handleAddMessage;

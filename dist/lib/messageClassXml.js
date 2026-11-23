@@ -1,4 +1,14 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.SAP_LANGUAGE_KEY = void 0;
+exports.parseMasterLanguage = parseMasterLanguage;
+exports.sapLanguageKey = sapLanguageKey;
+exports.messageClassUri = messageClassUri;
+exports.normaliseMsgno = normaliseMsgno;
+exports.parseMessageEntries = parseMessageEntries;
+exports.buildMessageElement = buildMessageElement;
+exports.buildMessageClassDocument = buildMessageClassDocument;
+exports.applyMessageEdit = applyMessageEdit;
 /**
  * Message class (MSAG) message-list editing.
  *
@@ -24,16 +34,6 @@
  *    and rebuilding them from guesses is how a write loses attributes nobody
  *    notices for months.
  */
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.SAP_LANGUAGE_KEY = void 0;
-exports.parseMasterLanguage = parseMasterLanguage;
-exports.sapLanguageKey = sapLanguageKey;
-exports.messageClassUri = messageClassUri;
-exports.normaliseMsgno = normaliseMsgno;
-exports.parseMessageEntries = parseMessageEntries;
-exports.buildMessageElement = buildMessageElement;
-exports.buildMessageClassDocument = buildMessageClassDocument;
-exports.applyMessageEdit = applyMessageEdit;
 const adtObjectOps_1 = require("./adtObjectOps");
 const utils_1 = require("./utils");
 /**

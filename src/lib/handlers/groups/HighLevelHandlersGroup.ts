@@ -305,6 +305,14 @@ import {
   TOOL_DEFINITION as UpdateMessageClass_Tool,
 } from '../../../handlers/messageclass/high/handleUpdateMessageClass';
 import {
+  handleUpdateMessage,
+  TOOL_DEFINITION as UpdateMessage_Tool,
+} from '../../../handlers/messageclass/high/handleUpdateMessage';
+import {
+  handleAddMessage,
+  TOOL_DEFINITION as AddMessage_Tool,
+} from '../../../handlers/messageclass/high/handleAddMessage';
+import {
   TOOL_DEFINITION as DeleteMetadataExtension_Tool,
   handleDeleteMetadataExtension,
 } from '../../../handlers/metadata_extension/high/handleDeleteMetadataExtension';
@@ -1251,6 +1259,14 @@ export class HighLevelHandlersGroup extends BaseHandlerGroup {
       {
         toolDefinition: DeleteMessageClass_Tool,
         handler: withContext(handleDeleteMessageClass),
+      },
+      {
+        toolDefinition: AddMessage_Tool,
+        handler: withContext(handleAddMessage),
+      },
+      {
+        toolDefinition: UpdateMessage_Tool,
+        handler: withContext(handleUpdateMessage),
       },
       // Lock object (ENQU)
       {

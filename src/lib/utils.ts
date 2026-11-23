@@ -938,6 +938,46 @@ export function withExplicitStatelessHeader(
 }
 
 /**
+ * Force `sap-language` on EVERY request of this connection until restore().
+ *
+ * MEASURED, and the measurement is the whole point: the language a DDIC text is
+ * written in comes from the SERVER SESSION, and setting it on the decisive
+ * request is NOT enough. `createAdtClient` injects `sap-language = SAP_LANGUAGE`
+ * on every request (P1), and a write is more requests than it looks: the CSRF
+ * fetch that precedes the lock POST, the lock itself, the read, the PUT. Leaving
+ * any one of them on the old language leaves the session on the old language,
+ * and the text lands in the WRONG row.
+ *
+ * Proven on DM2/310 against a $TMP canary, with T100 rows as the verdict rather
+ * than an HTTP status: with only the lock and the PUT carrying sap-language=ZH,
+ * the write overwrote the EN row; with every request of the write carrying it,
+ * the EN row stayed byte-identical and a new SPRSL='1' row appeared. The EN
+ * request that came BEFORE the wrapper did no harm, so the wrapper only has to
+ * span the write.
+ *
+ * Overrides rather than defaults — unlike the P1 injector, whose value is what
+ * this exists to displace. Always restore in a `finally`.
+ */
+export function withForcedLanguage(
+  connection: IAbapConnection,
+  language: string,
+): () => void {
+  const conn = connection as unknown as {
+    makeAdtRequest?: (request: any) => Promise<any>;
+  };
+  if (typeof conn.makeAdtRequest !== 'function') return () => {};
+  const original = conn.makeAdtRequest.bind(conn);
+  conn.makeAdtRequest = async (request: any) =>
+    original({
+      ...request,
+      params: { ...(request?.params || {}), 'sap-language': language },
+    });
+  return () => {
+    conn.makeAdtRequest = original;
+  };
+}
+
+/**
  * Fetches node structure from SAP ADT repository
  * @deprecated Use getAdtClient().fetchNodeStructure() instead
  */

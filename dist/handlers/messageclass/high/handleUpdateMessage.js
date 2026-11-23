@@ -1,10 +1,4 @@
 "use strict";
-/**
- * UpdateMessage — change one message's text or flag.
- *
- * The message list is read from SAP and written back with one entry changed, so
- * the caller never holds the messages it is not touching. See editMessageCore.
- */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TOOL_DEFINITION = void 0;
 exports.handleUpdateMessage = handleUpdateMessage;
@@ -33,27 +27,9 @@ Translations (the language parameter). Measured end to end on S/4HANA 2023 FPS02
   * The row a text lands in is decided by the SESSION language, and the session's language is fixed
     by the request that OPENS it — the LOCK. sap-language on the PUT alone only changes how the
     response is rendered. Proven: on a connection pinned to EN, a lock carrying sap-language=ZH plus
-    the PUT wrote T100 SPRSL='1' and left SPRSL='E' byte-identical;
-the;
-same;
-PUT;
-with the lock in EN
-wrote;
-('E');
-instead.
-  * THE
-TRAP, which;
-is;
-why;
-the;
-payload;
-is;
-one;
-message;
-and;
-not;
-the;
-class: a read in the target
+    the PUT wrote T100 SPRSL='1' and left SPRSL='E' byte-identical; the same PUT with the lock in EN
+    wrote SPRSL='E' instead.
+  * THE TRAP, which is why the payload is one message and not the class: a read in the target
     language falls back to the MASTER text for every message that has no row there, so writing the
     whole list back manufactures a target-language row holding the master text for every
     untranslated message. Measured: updating 001 in ZH with the full list created a ZH row for 002

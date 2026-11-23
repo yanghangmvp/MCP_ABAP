@@ -1,4 +1,9 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.MSGNO_DESC = void 0;
+exports.describeTranslation = describeTranslation;
+exports.readT100Rows = readT100Rows;
+exports.editMessage = editMessage;
 /**
  * Shared core for the single-message maintenance tools (AddMessage,
  * UpdateMessage).
@@ -30,17 +35,12 @@
  * needs SE91. A DeleteMessage tool would have been an enum value that can never
  * succeed, which is the failure mode this file exists to avoid.
  */
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.MSGNO_DESC = void 0;
-exports.describeTranslation = describeTranslation;
-exports.readT100Rows = readT100Rows;
-exports.editMessage = editMessage;
 const adtObjectOps_1 = require("../../../lib/adtObjectOps");
 const clients_1 = require("../../../lib/clients");
+const handleGetSqlQuery_1 = require("../../system/readonly/handleGetSqlQuery");
 const messageClassXml_1 = require("../../../lib/messageClassXml");
 const sessionLanguage_1 = require("../../../lib/sessionLanguage");
 const utils_1 = require("../../../lib/utils");
-const handleGetSqlQuery_1 = require("../../system/readonly/handleGetSqlQuery");
 exports.MSGNO_DESC = 'Message number, 1-3 digits. Zero-padded automatically ("7" and "007" are the same message).';
 /**
  * The summary sentence for a translation write. Claims exactly what ran.

@@ -1,34 +1,3 @@
-/**
- * Shared core for the single-message maintenance tools (AddMessage,
- * UpdateMessage).
- *
- * `UpdateMessageClass` replaces the whole message list, so adding one message to
- * a large class meant re-emitting every other message by hand. These three tools
- * read the current list from SAP, change one entry and write it back, so the
- * caller never holds the messages it is not changing — and therefore cannot lose
- * one. The result is verified by reading the class again.
- *
- * The tools live in their own files (one TOOL_DEFINITION per file, as everywhere
- * else in this repo) and share `editMessage` from here — the same split as
- * PublishServiceBinding / UnpublishServiceBinding.
- *
- * NO DeleteMessage TOOL EXISTS, and that is a finding rather than an omission.
- * Measured on DM2/310 (SAP_BASIS 7.58):
- *
- *   - `UpdateMessageClass` is an UPSERT, not a whole-set replace. PUTting the
- *     class with 2 of its 3 messages leaves all 3 in place. (Good news for the
- *     other operations: a message cannot be lost by being omitted. But it also
- *     means omission cannot delete one.)
- *   - PUTting a message with an EMPTY text clears `mc:msgtext` and keeps the row.
- *   - the per-message sub-resource `/messages/{no}` DOES exist — a GET answers
- *     200 with an empty `<msg:message/>` — but DELETE on it answers 423
- *     `ExceptionResourceInvalidLockHandle` whether the lock is taken on the
- *     sub-resource or on the message class.
- *
- * So removing a single message is not reachable through ADT on this release; it
- * needs SE91. A DeleteMessage tool would have been an enum value that can never
- * succeed, which is the failure mode this file exists to avoid.
- */
 import type { HandlerContext } from '../../../lib/handlers/interfaces';
 import { type MessageEditMode } from '../../../lib/messageClassXml';
 export declare const MSGNO_DESC = "Message number, 1-3 digits. Zero-padded automatically (\"7\" and \"007\" are the same message).";

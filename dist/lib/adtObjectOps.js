@@ -137,7 +137,9 @@ async function unlockAdt(connection, objectUrl, lockHandle) {
  */
 async function runLocked(connection, objectUrl, work, 
 /** Session language for the lock — see lockAdt. */
-language, logger) {
+language, logger, 
+/** Transport request, when the object lives in a transportable package. */
+transport) {
     // Serialize against every other session-mode-sensitive op on this connection.
     return runExclusive(connection, async () => {
         // INSIDE the exclusive section on purpose: this may end the server session,
@@ -151,7 +153,7 @@ language, logger) {
         }
         setSessionMode(connection, 'stateful');
         try {
-            const lockHandle = await lockAdt(connection, objectUrl, language);
+            const lockHandle = await lockAdt(connection, objectUrl, language, transport);
             try {
                 return await work(lockHandle);
             }

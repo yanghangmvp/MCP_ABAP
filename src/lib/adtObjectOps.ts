@@ -30,6 +30,7 @@ import {
   makeAdtRequestWithTimeout,
   parseActivationResponse,
 } from './utils';
+import { checkSessionLanguage } from './sessionLanguage';
 
 interface SessionCapableConnection {
   setSessionType?: (type: 'stateful' | 'stateless') => void;
@@ -201,10 +202,22 @@ export async function runLocked<T>(
   objectUrl: string,
   work: (lockHandle: string) => Promise<T>,
   language?: string,
+  logger?: { warn?: (message: string) => void },
   transport?: string,
 ): Promise<T> {
   // Serialize against every other session-mode-sensitive op on this connection.
   return runExclusive(connection, async () => {
+    // INSIDE the exclusive section on purpose: this may end the server session,
+    // and doing that while another operation holds a lock would break it.
+    // runExclusive is one global chain and is not re-entrant, so it cannot be
+    // nested — the reset has to happen here rather than at the call site.
+    const languageVerdict = checkSessionLanguage(connection, language);
+    if (!languageVerdict.ok) {
+      logger?.warn?.(
+        `Refused a write to ${objectUrl}: ${languageVerdict.reason ?? 'language pin'}`,
+      );
+      throw new Error(`Refusing to write ${objectUrl}: ${languageVerdict.reason}`);
+    }
     setSessionMode(connection, 'stateful');
     try {
       const lockHandle = await lockAdt(
@@ -231,9 +244,16 @@ export async function putAdtContent(
   xml: string,
   lockHandle: string,
   transport?: string,
+  /**
+   * Overrides the `sap-language` the connection wrapper would otherwise inject.
+   * Pass the SAME value the lock was taken with — the lock decides the row, this
+   * only keeps the request consistent with it.
+   */
+  language?: string,
 ): Promise<void> {
   const params: Record<string, string> = { lockHandle };
   if (transport) params.corrNr = transport;
+  if (language) params['sap-language'] = language;
   await makeAdtRequestWithTimeout(
     connection,
     objectUrl,
