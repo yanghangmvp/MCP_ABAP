@@ -10,8 +10,9 @@
 
 原因有三条，都是实测过的：
 
-1. **28 个模块只有 `dist` 有**（13 个 lib + 15 个 handler），`src` 里从来没有。
+1. **13 个模块只有 `dist` 有**（7 个 lib + 6 个 handler），`src` 里从来没有。
    它们是本地扩展，上游 `fr0ster/mcp-abap-adt` 也没有，无法从 GitHub 找回。
+   （2026-11-23 回填后从 28 个降到 13 个，已回填清单见文末。）
 2. **有源码的文件也被直接在 `dist` 上手改过**。`utils.js` 多了
    `withForcedLanguage`（DDIC 文本语言，实测 T100 才定下来的做法）、
    `clients.js` 多了 `annotateTimeout` / `annotateBareWriteFailure`（超时与裸写失败的诊断）、
@@ -21,6 +22,8 @@
    `UpdateTableIndex` `DeleteTableIndex` `GetTableIndexes`
    `GetTableTechnicalSettings` `SetTableTechnicalSettings`），
    工具数从 212 掉到 203，`tools/list` 里看不出来。
+   回填完成后这条已大幅收窄：**现在重建只会少 1 个工具 `SetTableTechnicalSettings`**，
+   另有 5 个 compact handler 只在 `dist`（默认配置下本就不进 `tools/list`）。
 
 ## 现在怎么办
 
@@ -40,11 +43,11 @@ npm run build:force           # 全量覆盖，危险，等同旧行为
 | 两边内容不同 | **保留 dist**，列进「冲突」清单，不覆盖 |
 | 只在 `dist` 里 | 原样保留，列进「dist 独有」清单 |
 
-上一次运行结果：内容相同 1493、冲突 271、dist 独有 56（28 个模块 × js+d.ts）。
+上一次运行结果（2026-11-23）：内容相同 650、冲突 262、dist 独有 26（13 个模块 × js+d.ts）。
 
-## dist 独有的 28 个模块
+## dist 独有的 13 个模块
 
-### lib（13）
+### lib（7）
 
 | 模块 | 用途 |
 |---|---|
@@ -52,38 +55,30 @@ npm run build:force           # 全量覆盖，危险，等同旧行为
 | `checkMessages` | 语法检查消息归一化 |
 | `dataPreviewParser` | Data Preview 返回的 XML 解析 |
 | `functionModuleCreate` | 函数模块创建（PI 场景） |
-| `icfCall` | ICF 服务调用/维护 |
-| `messageClassXml` | 消息类 XML 构造 |
 | `sapErrorPage` | SAP 错误页（401 登录页）识别 |
 | `serverVersion` | 构建标识，写进每条失败信息 |
-| `sessionLanguage` | 会话语言处理 |
-| `tableIndexOps` | 表索引创建/更新/删除的请求编排 |
-| `tableIndexXml` | 索引节点与索引 JSON 源解析 |
-| `tableSettingsXml` | 表技术设置的 XML 构造与解析 |
 | `transportConflict` | 传输请求冲突的识别 |
 
-### handlers（15）
+### handlers（6）
 
-9 个工具 handler：
-
-- `handlers/table/readonly/handleGetTableIndexes`
-- `handlers/table/readonly/handleGetTableTechnicalSettings`
-- `handlers/table/high/handleCreateTableIndex`
-- `handlers/table/high/handleUpdateTableIndex`
-- `handlers/table/high/handleDeleteTableIndex`
-- `handlers/table/high/handleSetTableTechnicalSettings`
-- `handlers/messageclass/high/handleAddMessage`
-- `handlers/messageclass/high/handleUpdateMessage`
-- `handlers/system/high/handleCallIcfService`
-
-配套核心与 compact 组：
-
-- `handlers/messageclass/high/editMessageCore`（读出整类消息、改一条、写回，避免覆盖）
+- `handlers/table/high/handleSetTableTechnicalSettings` —— 表技术设置，唯一还会从 `tools/list` 消失的工具
 - `handlers/compact/high/handleHandlerAtc`
 - `handlers/compact/high/handleHandlerInactiveObjects`
 - `handlers/compact/high/handleHandlerQuery`
 - `handlers/compact/high/handleHandlerRuntime`
 - `handlers/compact/high/handleHandlerSearch`
+
+### 已回填（2026-11-23，从上面的清单移出）
+
+`lib`：`icfCall` `messageClassXml` `sessionLanguage` `tableIndexOps` `tableIndexXml` `tableSettingsXml`
+`handlers`：`handleCallIcfService` `handleAddMessage` `handleUpdateMessage` `editMessageCore`
+`handleGetTableIndexes` `handleGetTableTechnicalSettings` `handleCreateTableIndex`
+`handleUpdateTableIndex` `handleDeleteTableIndex`
+
+回填后同步补上了 `src` 注册层的缺失项（`ReadOnlyHandlersGroup` 的 `GetTableIndexes` /
+`GetTableTechnicalSettings`，`HighLevelHandlersGroup` 的 `Create/Update/DeleteTableIndex`）。
+注册层原来是漏的：这些工具在 `dist` 里注册着，`src` 里一个 import 都没有，
+所以干净重建会掉工具。**以后回填任何 handler，必须同时检查注册层。**
 
 ## 改代码的正确姿势
 
@@ -98,18 +93,27 @@ node scripts/build-safe.mjs --only=<改动的文件>
 node /tmp/listtools.mjs "$PWD" "$ENV" /tmp/after.txt   # 或任意 tools/list 客户端
 ```
 
-**绝对不要**：`rm -rf dist && npx tsc`。那会丢掉上面 28 个模块和所有手改。
+**绝对不要**：`rm -rf dist && npx tsc`。那会丢掉上面 13 个模块和所有手改。
 
 ## 回填的进展
 
-`src` 目前缺 2433 行 JS 对应的 TypeScript（9 个 handler 1260 行 + `editMessageCore` 430 行
-+ 4 个 lib 743 行）。逐个反编译没有测试覆盖，语义漂移风险高于收益，
-所以先用 `build-safe` 把「构建丢功能」这个真实风险关掉。
+2026-11-23 已完成 6 轮回填（`f076ba8` → `a88fbfe`）：表索引三件套、表技术设置、
+消息维护三件套、ICF 调用及各自依赖的 lib 模块。原来 28 个 dist-only 模块降到 13 个，
+`tools/list` 的重建风险从 9 个工具收窄到 1 个（`SetTableTechnicalSettings`）。
 
-回填优先级（按新项目复用价值）：
+剩余 13 个模块按新项目复用价值排序：
 
-1. `handleGetTableIndexes` + `tableIndexXml` —— 验证索引是否真建上了，新项目必用
-2. `handleGetTableTechnicalSettings` + `tableSettingsXml` —— 只读，风险低
-3. `handleAddMessage` / `handleUpdateMessage` + `editMessageCore` —— 消息维护
-4. `handleCallIcfService` + `icfCall` —— 仅接口场景
-5. 表索引与表技术设置的写侧（`tableIndexOps`）—— 有写风险，最后做
+1. `handleSetTableTechnicalSettings` + `tableSettingsXml` 的写侧 —— 唯一还会掉工具的一项
+2. `handlers/compact/high/handleHandler*` 5 个 —— 平时不进 `tools/list`，优先级低
+3. `atcCheckVariant` / `checkMessages` / `dataPreviewParser` / `sapErrorPage` /
+   `serverVersion` / `transportConflict` / `functionModuleCreate` —— 全是无状态的工具函数，
+   反编译风险最低，但收益也最低
+
+回填方法（已验证 6 次，照做即可）：
+
+1. 读 `dist` 里的 `.js`，还原成 TypeScript，放进 `src` 的对等路径
+2. 同时确认注册层（`src/lib/handlers/groups/*.ts`）里有没有它 —— **这一步最容易漏**
+3. `npx tsc --noEmit` 过类型
+4. `node scripts/build-safe.mjs --keep`，确认「仅 dist」清单少了这个模块
+5. 用 `.build-out` 与 `dist` 各注册一次，比工具名集合，差集必须为空
+6. 提交，并在本文件里把该模块从「dist 独有」移到「已回填」

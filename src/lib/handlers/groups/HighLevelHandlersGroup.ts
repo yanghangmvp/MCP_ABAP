@@ -483,6 +483,18 @@ import {
   handleCreateTableType,
 } from '../../../handlers/tabletype/high/handleCreateTableType';
 import {
+  TOOL_DEFINITION as CreateTableIndex_Tool,
+  handleCreateTableIndex,
+} from '../../../handlers/table/high/handleCreateTableIndex';
+import {
+  TOOL_DEFINITION as UpdateTableIndex_Tool,
+  handleUpdateTableIndex,
+} from '../../../handlers/table/high/handleUpdateTableIndex';
+import {
+  TOOL_DEFINITION as DeleteTableIndex_Tool,
+  handleDeleteTableIndex,
+} from '../../../handlers/table/high/handleDeleteTableIndex';
+import {
   TOOL_DEFINITION as DeleteTableType_Tool,
   handleDeleteTableType,
 } from '../../../handlers/tabletype/high/handleDeleteTableType';
@@ -1275,6 +1287,19 @@ export class HighLevelHandlersGroup extends BaseHandlerGroup {
       {
         toolDefinition: UpdateMessage_Tool,
         handler: withContext(handleUpdateMessage),
+      },
+      // Table index (secondary index on a DDIC table)
+      {
+        toolDefinition: CreateTableIndex_Tool,
+        handler: withContext(handleCreateTableIndex),
+      },
+      {
+        toolDefinition: UpdateTableIndex_Tool,
+        handler: withContext(handleUpdateTableIndex),
+      },
+      {
+        toolDefinition: DeleteTableIndex_Tool,
+        handler: withContext(handleDeleteTableIndex),
       },
       // Lock object (ENQU)
       {

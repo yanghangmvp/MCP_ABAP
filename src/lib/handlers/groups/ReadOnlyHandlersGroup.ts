@@ -55,6 +55,14 @@ import {
   handleGetTextElements,
 } from '../../../handlers/textelement/readonly/handleGetTextElements';
 import {
+  TOOL_DEFINITION as GetTableIndexes_Tool,
+  handleGetTableIndexes,
+} from '../../../handlers/table/readonly/handleGetTableIndexes';
+import {
+  TOOL_DEFINITION as GetTableTechnicalSettings_Tool,
+  handleGetTableTechnicalSettings,
+} from '../../../handlers/table/readonly/handleGetTableTechnicalSettings';
+import {
   handleReadInterface,
   TOOL_DEFINITION as ReadInterface_Tool,
 } from '../../../handlers/interface/readonly/handleReadInterface';
@@ -161,6 +169,14 @@ export class ReadOnlyHandlersGroup extends BaseHandlerGroup {
 
   private getAllEntries(): HandlerEntry[] {
     return [
+      {
+        toolDefinition: GetTableIndexes_Tool,
+        handler: (args: any) => handleGetTableIndexes(this.context, args),
+      },
+      {
+        toolDefinition: GetTableTechnicalSettings_Tool,
+        handler: (args: any) => handleGetTableTechnicalSettings(this.context, args),
+      },
       // Existing readonly handlers
       {
         toolDefinition: GetTableContents_Tool,

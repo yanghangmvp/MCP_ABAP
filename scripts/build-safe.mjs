@@ -3,14 +3,15 @@
  * build-safe — compile to a scratch directory and merge into `dist/` safely.
  *
  * WHY THIS EXISTS
- * `dist/` is the source of truth for this fork, not `src/`. 28 files present in
- * `dist/` — 9 tool handlers (table indexes, table technical settings, message
- * maintenance, ICF service) and 13 lib modules — have no TypeScript source at
- * all, and several files that DO have a source were hand-patched directly in
- * `dist/` afterwards (utils.js gained withForcedLanguage, clients.js gained the
- * bare-write diagnostics, adtObjectOps.js gained four functions). A plain
- * `tsc -p tsconfig.json` writes over all of that and the 9 tools vanish from
- * `tools/list` with no error at all.
+ * `dist/` is the source of truth for this fork, not `src/`. 13 files present in
+ * `dist/` — 6 handlers (table technical settings, compact router) and 7 lib
+ * modules — have no TypeScript source at all, and several files that DO have a
+ * source were hand-patched directly in `dist/` afterwards (utils.js gained
+ * withForcedLanguage, clients.js gained the bare-write diagnostics,
+ * adtObjectOps.js gained four functions). A plain `tsc -p tsconfig.json` writes
+ * over all of that and `SetTableTechnicalSettings` vanishes from `tools/list`
+ * with no error at all. (2026-11-23 回填前是 28 个文件 / 9 个工具；
+ * 逐条清单见 docs/SRC-VS-DIST.md。)
  *
  * So: compile somewhere else, then decide per file.
  *   - file only in the build  -> new, copy it
