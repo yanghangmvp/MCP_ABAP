@@ -1,12 +1,4 @@
 "use strict";
-/**
- * CallIcfService — one authenticated HTTP call against the connected SAP system.
- *
- * See src/lib/icfCall.ts for why this exists and how its scope was decided.
- * It is registered in the HIGH group only: even a GET here is not `readonly` in
- * the sense the readonly group promises, because the path allow-list covers
- * OData services whose GETs can have side effects (function imports, actions).
- */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TOOL_DEFINITION = void 0;
 exports.handleCallIcfService = handleCallIcfService;
@@ -36,7 +28,7 @@ exports.TOOL_DEFINITION = {
             },
             method: {
                 type: 'string',
-                enum: icfCall_1.ICF_METHODS,
+                enum: [...icfCall_1.ICF_METHODS],
                 description: 'HTTP method. Default GET.',
             },
             body: {
@@ -110,7 +102,7 @@ async function handleCallIcfService(context, args) {
         logger?.info(`CallIcfService ${method} ${path}`);
         const result = await (0, icfCall_1.callIcfService)(connection, {
             path: path.trim(),
-            method,
+            method: method,
             body: args?.body,
             params: args?.query,
             headers: args?.headers,

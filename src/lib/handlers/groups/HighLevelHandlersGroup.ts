@@ -451,6 +451,10 @@ import {
   TOOL_DEFINITION as SetPrettyPrinterSettings_Tool,
 } from '../../../handlers/system/high/handleSetPrettyPrinterSettings';
 import {
+  handleCallIcfService,
+  TOOL_DEFINITION as CallIcfService_Tool,
+} from '../../../handlers/system/high/handleCallIcfService';
+import {
   TOOL_DEFINITION as CheckTable_Tool,
   handleCheckTable,
 } from '../../../handlers/table/high/handleCheckTable';
@@ -838,6 +842,10 @@ export class HighLevelHandlersGroup extends BaseHandlerGroup {
       {
         toolDefinition: SetPrettyPrinterSettings_Tool,
         handler: withContext(handleSetPrettyPrinterSettings),
+      },
+      {
+        toolDefinition: CallIcfService_Tool,
+        handler: withContext(handleCallIcfService),
       },
       {
         toolDefinition: CreateTable_Tool,

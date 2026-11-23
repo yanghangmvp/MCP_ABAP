@@ -44,14 +44,14 @@ export declare const TOOL_DEFINITION: {
     };
     readonly notes: "OData V4 service roots: the segment after the binding name is the REPOSITORY, and it is not the same\nfor every binding — a UI service binding resolves to /srvd/ while an A2X / Web-API binding resolves\nto /srvd_a2x/. The example above shows srvd_a2x; copying it for a UI binding answers\n403 \"Service '<SRVD>' repository 'SRVD_A2X' is not assigned to group '<binding>'\", which names\nneither the cause nor the fix. Do not guess the shape: GetServiceBinding returns the resolved\nservice_root and repository_id straight from SAP.\n\n/sap/bc/adt/* is deliberately unreachable: ADT is covered by the typed tools in\nthis server, and a generic passthrough would be an unaudited second route to the\nsame API. The deny check runs BEFORE the allow-list, so it cannot be reached via\na /sap/bc/ prefix match, and the path is percent-decoded to a fixed point before\nany check — ICF resolves encoded dot segments, so %2e%2e and %252e%252e are\nrefused along with a literal \"..\". Ordinary encoding survives: the ORIGINAL\nstring is what gets sent, so an OData key predicate like Set('A%20B') still\nreaches the service.\n\nCredentials cannot go in or come out. authorization, cookie, x-csrf-token and\nproxy-authorization are refused as ARGUMENTS — an error, not a silent override,\nso no credential lands in the conversation or the log. On the way back\nset-cookie, authorization, x-csrf-token, www-authenticate and proxy-authenticate\ncome back as [redacted] with the KEY kept, so a reader can still see that a\ncookie was set. Only the method and path are logged.\n\nAn HTTP error is a RESULT, not a tool failure: a 404 or 500 from the service\nunder test is what you are trying to observe, so it comes back as success:false\nwith the status and body rather than an exception that swallows them.";
 };
-interface CallIcfServiceArgs {
+interface Args {
     path: string;
     method?: string;
     body?: string;
     query?: Record<string, unknown>;
     headers?: Record<string, string>;
 }
-export declare function handleCallIcfService(context: HandlerContext, args: CallIcfServiceArgs): Promise<{
+export declare function handleCallIcfService(context: HandlerContext, args: Args): Promise<{
     isError: boolean;
     content: {
         type: string;

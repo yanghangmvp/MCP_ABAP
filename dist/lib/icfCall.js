@@ -1,34 +1,4 @@
 "use strict";
-/**
- * Authenticated HTTP calls against the SAME SAP system the MCP is already
- * connected to.
- *
- * WHY THIS EXISTS (field report round 3, tier 3; scoped by their round-4
- * answers). For a project whose deliverable is a SERVICE rather than a class,
- * the entire outer half of verification happened outside the MCP: calling the
- * framework's own ICF endpoint, driving the OData V4 services, running two
- * concurrent authenticated sessions. That became `curl` loops, an
- * `it-concurrency.py`, an `it-routing.py`, a 35-request `.http` file and a
- * Fiori acceptance harness — four assets that exist only because the MCP could
- * not make one authenticated call. About ten of those `curl` rounds were spent
- * rediscovering which host and port answered and what `www-authenticate` it
- * sent: knowledge this server already holds.
- *
- * SCOPE — decided by the reporter, not inferred:
- *   - same configured host only;
- *   - a PATH ALLOW-LIST of four prefixes (their measured usage), not one;
- *   - `/sap/bc/adt/*` is EXCLUDED even though it sits under `/sap/bc/`, so this
- *     cannot become a second, unaudited route to the ADT API that the rest of
- *     this server already covers with typed tools;
- *   - all methods;
- *   - `high` group only — not `readonly`, not even for GET.
- *
- * CREDENTIALS NEVER LEAVE THIS FILE. The connection supplies authentication; a
- * caller may not pass an `authorization` header (attempting to is an error, not
- * a silent override), and every credential-bearing header is stripped from the
- * response before it is returned or logged. The response of this tool is
- * expected to be pasted around by whoever is reading it.
- */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ICF_MAX_RESPONSE_BYTES = exports.ICF_MAX_REQUEST_BYTES = exports.ICF_METHODS = exports.ICF_DENIED_PREFIXES = exports.ICF_ALLOWED_PREFIXES = void 0;
 exports.decodeIcfPath = decodeIcfPath;
