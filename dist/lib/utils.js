@@ -841,7 +841,49 @@ async function fetchNodeStructure(_connection, _parentName, _parentTechName, _pa
     // const { getAdtClient } = await import('./clients.js');
     // return getAdtClient().fetchNodeStructure(parentName, parentTechName, parentType, nodeKey, withShortDescriptions);
 }
+/** Methods that mutate state on the SAP side and therefore require a CSRF token. */
+const CSRF_WRITE_METHODS = new Set(['POST', 'PUT', 'DELETE', 'PATCH']);
+/**
+ * Connections already carrying a CSRF token + session cookie. Weak on purpose:
+ * a rebuilt connection is a new object and gets primed again.
+ */
+const csrfPrimedConnections = new WeakSet();
+/**
+ * Acquire the CSRF token + session cookie before the FIRST write on a connection.
+ *
+ * SAP answers a CSRF-less POST/PUT/DELETE with an HTTP 401 logon page, and the
+ * connection library only retries a stale token when it ALREADY holds one, so a
+ * write that opens the session itself escapes with a bare 401. Priming centrally
+ * fixes the whole write path instead of every writer patching around it.
+ *
+ * Goes through `connection.makeAdtRequest` (not this module) to avoid recursion,
+ * which also makes the prime inherit the caller's current session mode. Never
+ * throws: a failed prime leaves the real request to report the real error.
+ */
+async function ensureCsrfPrimed(connection, timeout = (0, connection_1.getTimeout)('default')) {
+    csrfPrimedConnections.add(connection);
+    try {
+        await connection.makeAdtRequest({
+            url: '/sap/bc/adt/discovery',
+            method: 'GET',
+            timeout,
+            headers: {
+                'x-csrf-token': 'Fetch',
+                Accept: 'application/atomsvc+xml',
+            },
+        });
+    }
+    catch (_e) {
+        // Swallowed by design - see the doc comment above.
+    }
+}
+exports.CSRF_WRITE_METHODS = CSRF_WRITE_METHODS;
+exports.ensureCsrfPrimed = ensureCsrfPrimed;
 async function makeAdtRequest(connection, url, method, timeout, data, params, headers) {
+    if (CSRF_WRITE_METHODS.has(String(method).toUpperCase()) &&
+        !csrfPrimedConnections.has(connection)) {
+        await ensureCsrfPrimed(connection, timeout);
+    }
     return connection.makeAdtRequest({
         url,
         method,

@@ -203,22 +203,8 @@ export async function writeTextElements(
   await runExclusive(connection, async () => {
     setSessionMode(connection, 'stateful');
     try {
-      // Prime CSRF + the session cookie before the first POST.
-      // SAP answers a CSRF-less POST with an HTTP 401 logon page, and the
-      // connection only treats that as a stale token (and retries) when it
-      // ALREADY holds one — so a write that opens the session itself gets a
-      // bare 401. This GET must stay inside the stateful section: the cookie
-      // it returns is what the LOCK handle is bound to.
-      await makeAdtRequestWithTimeout(
-        connection,
-        base,
-        'GET',
-        'csrf',
-        undefined,
-        undefined,
-        { Accept: '*/*', 'x-csrf-token': 'Fetch' },
-      );
-
+      // The CSRF token + session cookie are primed centrally by
+      // `ensureCsrfPrimed` inside makeAdtRequest, for every write method.
       const lockHandle = await lockAdt(
         connection,
         base,

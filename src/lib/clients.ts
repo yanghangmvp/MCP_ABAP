@@ -3,7 +3,11 @@ import type { AbapConnection } from '@mcp-abap-adt/connection';
 import type { IAbapConnection, ILogger } from '@mcp-abap-adt/interfaces';
 import { registerConnectionResetHook } from './connectionEvents';
 import { getSystemContext } from './systemContext';
-import { getManagedConnection } from './utils';
+import {
+  CSRF_WRITE_METHODS,
+  ensureCsrfPrimed,
+  getManagedConnection,
+} from './utils';
 
 let adtClient: AdtClient | undefined;
 let adtClientConnection: AbapConnection | undefined;
@@ -60,11 +64,46 @@ function wrapConnectionSapLanguage(connection: IAbapConnection): void {
   };
 }
 
+// Connections already patched with the CSRF primer (idempotency guard).
+const csrfPrimeWrapped = new WeakSet<object>();
+
+/**
+ * Prime the CSRF token before the first write of this connection.
+ *
+ * Handlers that bypass `makeAdtRequest` and call `connection.makeAdtRequest`
+ * directly (package / function group creation do) would otherwise skip the
+ * priming done inside `makeAdtRequest`. Patching the connection itself covers
+ * every request that leaves the server, whichever route it takes.
+ *
+ * `ensureCsrfPrimed` is a no-op once a connection is primed, so the per-request
+ * cost is a `WeakSet.has` lookup on writes only.
+ */
+function wrapConnectionCsrfPrime(connection: IAbapConnection): void {
+  const conn = connection as unknown as {
+    makeAdtRequest?: (request: any) => Promise<any>;
+  };
+  if (typeof conn.makeAdtRequest !== 'function') return;
+  if (csrfPrimeWrapped.has(conn)) return;
+  csrfPrimeWrapped.add(conn);
+
+  // Keep whatever was already patched underneath (e.g. the sap-language
+  // injector), so the prime request is shaped like a real one.
+  const base = conn.makeAdtRequest.bind(conn);
+  conn.makeAdtRequest = async (request: any) => {
+    const method = String(request?.method ?? 'GET').toUpperCase();
+    if (CSRF_WRITE_METHODS.has(method)) {
+      await ensureCsrfPrimed(conn as unknown as IAbapConnection);
+    }
+    return base(request);
+  };
+}
+
 export function createAdtClient(
   connection: IAbapConnection,
   logger?: ILogger,
 ): AdtClient {
   wrapConnectionSapLanguage(connection);
+  wrapConnectionCsrfPrime(connection);
   const ctx = getSystemContext();
   const options =
     ctx.masterSystem || ctx.responsible || ctx.masterLanguage

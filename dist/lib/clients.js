@@ -187,8 +187,37 @@ function isSessionError(error) {
         text.includes('csrf token validation failed') ||
         text.includes('invalid csrf token'));
 }
+// Connections already patched with the CSRF primer (idempotency guard).
+const csrfPrimeWrapped = new WeakSet();
+/**
+ * Prime the CSRF token before the first write of this connection.
+ *
+ * Handlers that bypass `makeAdtRequest` and call `connection.makeAdtRequest`
+ * directly (package / function group creation do) would otherwise skip the
+ * priming done inside `makeAdtRequest`. Patching the connection itself covers
+ * every request that leaves the server, whichever route it takes.
+ */
+function wrapConnectionCsrfPrime(connection) {
+    const conn = connection;
+    if (typeof conn.makeAdtRequest !== 'function')
+        return;
+    if (csrfPrimeWrapped.has(conn))
+        return;
+    csrfPrimeWrapped.add(conn);
+    // Keep whatever was already patched underneath (e.g. the sap-language
+    // injector), so the prime request is shaped like a real one.
+    const base = conn.makeAdtRequest.bind(conn);
+    conn.makeAdtRequest = async (request) => {
+        const method = String(request?.method ?? 'GET').toUpperCase();
+        if (utils_1.CSRF_WRITE_METHODS.has(method)) {
+            await (0, utils_1.ensureCsrfPrimed)(conn);
+        }
+        return base(request);
+    };
+}
 function createAdtClient(connection, logger) {
     wrapConnectionSapLanguage(connection);
+    wrapConnectionCsrfPrime(connection);
     const ctx = (0, systemContext_1.getSystemContext)();
     const options = ctx.masterSystem || ctx.responsible || ctx.masterLanguage
         ? {

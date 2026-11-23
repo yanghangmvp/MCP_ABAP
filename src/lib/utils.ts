@@ -955,6 +955,57 @@ export async function fetchNodeStructure(
   // return getAdtClient().fetchNodeStructure(parentName, parentTechName, parentType, nodeKey, withShortDescriptions);
 }
 
+/** Methods that mutate state on the SAP side and therefore require a CSRF token. */
+export const CSRF_WRITE_METHODS = new Set(['POST', 'PUT', 'DELETE', 'PATCH']);
+
+/**
+ * Connections that already carry a CSRF token plus session cookie.
+ *
+ * Weak on purpose: a rebuilt connection (config change, cache reset, new
+ * session) is a new object and gets primed again. Token EXPIRY is not tracked
+ * here — the connection library already retries a stale token, and that retry
+ * only works once a token exists, which is exactly what priming guarantees.
+ */
+const csrfPrimedConnections = new WeakSet<IAbapConnection>();
+
+/**
+ * Acquire the CSRF token + session cookie before the FIRST write on a connection.
+ *
+ * SAP answers a CSRF-less POST/PUT/DELETE with an HTTP 401 logon page. The
+ * connection library does retry a stale token, but only when it ALREADY holds
+ * one (`getCsrfToken() !== null`), so a write that opens the session itself gets
+ * a bare 401 that no retry catches. Historically every writer worked around this
+ * on its own; priming centrally makes the whole write path work cold.
+ *
+ * Deliberately called through `connection.makeAdtRequest` (not this module) to
+ * avoid recursion, which also means the prime inherits the caller's current
+ * session mode — a stateful write keeps the cookie its lock handle binds to.
+ *
+ * Never throws: if the prime fails the real request still runs and reports the
+ * real error, instead of a confusing error from the warm-up.
+ */
+export async function ensureCsrfPrimed(
+  connection: IAbapConnection,
+  timeout: number = getTimeout('default'),
+): Promise<void> {
+  // Mark BEFORE issuing the request so any re-entry through this module (for
+  // example a hook that routes the prime back here) cannot loop.
+  csrfPrimedConnections.add(connection);
+  try {
+    await connection.makeAdtRequest({
+      url: '/sap/bc/adt/discovery',
+      method: 'GET',
+      timeout,
+      headers: {
+        'x-csrf-token': 'Fetch',
+        Accept: 'application/atomsvc+xml',
+      },
+    });
+  } catch {
+    // Swallowed by design — see the doc comment above.
+  }
+}
+
 export async function makeAdtRequest(
   connection: IAbapConnection,
   url: string,
@@ -964,6 +1015,12 @@ export async function makeAdtRequest(
   params?: any,
   headers?: Record<string, string>,
 ): Promise<AxiosResponse> {
+  if (
+    CSRF_WRITE_METHODS.has(method.toUpperCase()) &&
+    !csrfPrimedConnections.has(connection)
+  ) {
+    await ensureCsrfPrimed(connection, timeout);
+  }
   return connection.makeAdtRequest({
     url,
     method,
