@@ -104,10 +104,22 @@ export async function getAdt(
   return String(res?.data ?? '');
 }
 
-/** Lock an object. Requires the connection to already be in stateful mode. */
+/**
+ * Lock an object. Requires the connection to already be in stateful mode.
+ *
+ * `language` is the session language for the stateful session this LOCK opens —
+ * the language a DDIC text is written in comes from the session, not from the
+ * payload.
+ *
+ * `transport` must be passed for objects that live in a transportable package:
+ * SAP rejects the LOCK with "Parameter corrNr could not be found" otherwise, and
+ * the same corrNr then has to be repeated on the PUT.
+ */
 export async function lockAdt(
   connection: IAbapConnection,
   objectUrl: string,
+  language?: string,
+  transport?: string,
 ): Promise<string> {
   let res: Awaited<ReturnType<typeof makeAdtRequestWithTimeout>>;
   try {
@@ -117,7 +129,12 @@ export async function lockAdt(
       'POST',
       'csrf',
       undefined,
-      { _action: 'LOCK', accessMode: 'MODIFY' },
+      {
+        _action: 'LOCK',
+        accessMode: 'MODIFY',
+        ...(language ? { 'sap-language': language } : {}),
+        ...(transport ? { corrNr: transport } : {}),
+      },
       {
         Accept:
           'application/vnd.sap.as+xml;charset=UTF-8;dataname=com.sap.adt.lock.result',
@@ -183,12 +200,19 @@ export async function runLocked<T>(
   connection: IAbapConnection,
   objectUrl: string,
   work: (lockHandle: string) => Promise<T>,
+  language?: string,
+  transport?: string,
 ): Promise<T> {
   // Serialize against every other session-mode-sensitive op on this connection.
   return runExclusive(connection, async () => {
     setSessionMode(connection, 'stateful');
     try {
-      const lockHandle = await lockAdt(connection, objectUrl);
+      const lockHandle = await lockAdt(
+        connection,
+        objectUrl,
+        language,
+        transport,
+      );
       try {
         return await work(lockHandle);
       } finally {

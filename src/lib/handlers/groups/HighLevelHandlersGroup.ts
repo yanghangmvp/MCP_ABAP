@@ -355,6 +355,10 @@ import {
   handleActivateProgram,
 } from '../../../handlers/program/low/handleActivateProgram';
 import {
+  TOOL_DEFINITION as UpdateTextElements_Tool,
+  handleUpdateTextElements,
+} from '../../../handlers/textelement/high/handleUpdateTextElements';
+import {
   TOOL_DEFINITION as CreateServiceBinding_Tool,
   handleCreateServiceBinding,
 } from '../../../handlers/service_binding/high/handleCreateServiceBinding';
@@ -1054,6 +1058,10 @@ export class HighLevelHandlersGroup extends BaseHandlerGroup {
       {
         toolDefinition: DeleteProgram_Tool,
         handler: withContext(handleDeleteProgram),
+      },
+      {
+        toolDefinition: UpdateTextElements_Tool,
+        handler: withContext(handleUpdateTextElements),
       },
       {
         toolDefinition: CreateInterface_Tool,

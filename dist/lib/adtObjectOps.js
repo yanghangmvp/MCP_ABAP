@@ -82,13 +82,21 @@ async function lockAdt(connection, objectUrl,
  * master-language row; every request of the write carrying the language left
  * it byte-identical and added the target-language row.
  */
-language) {
+language, 
+/**
+ * Transport request (corrNr). Required when the object sits in a transportable
+ * package: SAP rejects the LOCK with "Parameter corrNr could not be found"
+ * otherwise, and the same value must be repeated on the PUT — but never on
+ * activation, which answers 400 for it.
+ */
+transport) {
     let res;
     try {
         res = await (0, utils_1.makeAdtRequestWithTimeout)(connection, objectUrl, 'POST', 'csrf', undefined, {
             _action: 'LOCK',
             accessMode: 'MODIFY',
             ...(language ? { 'sap-language': language } : {}),
+            ...(transport ? { corrNr: transport } : {}),
         }, {
             Accept: 'application/vnd.sap.as+xml;charset=UTF-8;dataname=com.sap.adt.lock.result',
         });

@@ -91,6 +91,7 @@ const handleGetPackage_1 = require("../../../handlers/package/high/handleGetPack
 const handleCheckProgram_1 = require("../../../handlers/program/high/handleCheckProgram");
 const handleCreateProgram_1 = require("../../../handlers/program/high/handleCreateProgram");
 const handleDeleteProgram_1 = require("../../../handlers/program/high/handleDeleteProgram");
+const handleUpdateTextElements_1 = require("../../../handlers/textelement/high/handleUpdateTextElements");
 const handleGetProgram_1 = require("../../../handlers/program/high/handleGetProgram");
 const handleUpdateProgram_1 = require("../../../handlers/program/high/handleUpdateProgram");
 const handleActivateProgram_1 = require("../../../handlers/program/low/handleActivateProgram");
@@ -612,6 +613,10 @@ class HighLevelHandlersGroup extends BaseHandlerGroup_js_1.BaseHandlerGroup {
             {
                 toolDefinition: handleDeleteProgram_1.TOOL_DEFINITION,
                 handler: withContext(handleDeleteProgram_1.handleDeleteProgram),
+            },
+            {
+                toolDefinition: handleUpdateTextElements_1.TOOL_DEFINITION,
+                handler: withContext(handleUpdateTextElements_1.handleUpdateTextElements),
             },
             {
                 toolDefinition: handleCreateInterface_1.TOOL_DEFINITION,

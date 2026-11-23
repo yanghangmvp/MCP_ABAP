@@ -51,6 +51,10 @@ import {
   handleGetIncludesList,
 } from '../../../handlers/include/readonly/handleGetIncludesList';
 import {
+  TOOL_DEFINITION as GetTextElements_Tool,
+  handleGetTextElements,
+} from '../../../handlers/textelement/readonly/handleGetTextElements';
+import {
   handleReadInterface,
   TOOL_DEFINITION as ReadInterface_Tool,
 } from '../../../handlers/interface/readonly/handleReadInterface';
@@ -173,6 +177,10 @@ export class ReadOnlyHandlersGroup extends BaseHandlerGroup {
       {
         toolDefinition: GetIncludesList_Tool,
         handler: (args: any) => handleGetIncludesList(this.context, args),
+      },
+      {
+        toolDefinition: GetTextElements_Tool,
+        handler: (args: any) => handleGetTextElements(this.context, args),
       },
       {
         toolDefinition: GetEnhancements_Tool,

@@ -14,6 +14,7 @@ const handleReadFunctionGroup_1 = require("../../../handlers/function_group/read
 const handleReadFunctionModule_1 = require("../../../handlers/function_module/readonly/handleReadFunctionModule");
 const handleGetInclude_1 = require("../../../handlers/include/readonly/handleGetInclude");
 const handleGetIncludesList_1 = require("../../../handlers/include/readonly/handleGetIncludesList");
+const handleGetTextElements_1 = require("../../../handlers/textelement/readonly/handleGetTextElements");
 const handleReadInterface_1 = require("../../../handlers/interface/readonly/handleReadInterface");
 const handleGetLockObject_1 = require("../../../handlers/lockobject/readonly/handleGetLockObject");
 const handleGetMessageClass_1 = require("../../../handlers/messageclass/readonly/handleGetMessageClass");
@@ -85,6 +86,10 @@ class ReadOnlyHandlersGroup extends BaseHandlerGroup_js_1.BaseHandlerGroup {
             {
                 toolDefinition: handleGetIncludesList_1.TOOL_DEFINITION,
                 handler: (args) => (0, handleGetIncludesList_1.handleGetIncludesList)(this.context, args),
+            },
+            {
+                toolDefinition: handleGetTextElements_1.TOOL_DEFINITION,
+                handler: (args) => (0, handleGetTextElements_1.handleGetTextElements)(this.context, args),
             },
             {
                 toolDefinition: handleGetEnhancements_1.TOOL_DEFINITION,
