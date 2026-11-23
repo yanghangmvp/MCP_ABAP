@@ -1,4 +1,7 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.TOOL_DEFINITION = void 0;
+exports.handleGetTableTechnicalSettings = handleGetTableTechnicalSettings;
 /**
  * GetTableTechnicalSettings — read a table's SE13 settings (buffering, size
  * category, data class, logging).
@@ -9,9 +12,6 @@
  * DD09L-PUFFERUNG value the state corresponds to, so the caller can cross-check
  * it with `SELECT tabname, pufferung FROM dd09l` (that read does work).
  */
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.TOOL_DEFINITION = void 0;
-exports.handleGetTableTechnicalSettings = handleGetTableTechnicalSettings;
 const clients_1 = require("../../../lib/clients");
 const tableSettingsXml_1 = require("../../../lib/tableSettingsXml");
 const utils_1 = require("../../../lib/utils");

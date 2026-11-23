@@ -1,13 +1,3 @@
-/**
- * GetTableTechnicalSettings — read a table's SE13 settings (buffering, size
- * category, data class, logging).
- *
- * There was previously no way to see this through the MCP: the settings object
- * is not part of the table's own payload, and DD09L's SPEICHKLA column is not
- * exposed by the ADT Data Preview. The response therefore also reports the
- * DD09L-PUFFERUNG value the state corresponds to, so the caller can cross-check
- * it with `SELECT tabname, pufferung FROM dd09l` (that read does work).
- */
 import type { HandlerContext } from '../../../lib/handlers/interfaces';
 export declare const TOOL_DEFINITION: {
     readonly name: "GetTableTechnicalSettings";

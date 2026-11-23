@@ -1,4 +1,11 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.TABLE_SETTINGS_TYPE = exports.CT_TABLE_SETTINGS = void 0;
+exports.tableSettingsUri = tableSettingsUri;
+exports.classifyBuffering = classifyBuffering;
+exports.parseTableSettings = parseTableSettings;
+exports.patchTableSettings = patchTableSettings;
+exports.describeBuffering = describeBuffering;
 /**
  * Table technical settings (SE13, DDIC object type TABL/DTT) — buffering, size
  * category, data class, logging.
@@ -39,13 +46,6 @@
  * never "reset to default" — a table quietly losing its data class or size
  * category is exactly the sort of change nobody notices for months.
  */
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.TABLE_SETTINGS_TYPE = exports.CT_TABLE_SETTINGS = void 0;
-exports.tableSettingsUri = tableSettingsUri;
-exports.classifyBuffering = classifyBuffering;
-exports.parseTableSettings = parseTableSettings;
-exports.patchTableSettings = patchTableSettings;
-exports.describeBuffering = describeBuffering;
 const adtObjectOps_1 = require("./adtObjectOps");
 const utils_1 = require("./utils");
 exports.CT_TABLE_SETTINGS = 'application/vnd.sap.adt.table.settings.v2+xml';
@@ -67,7 +67,8 @@ function tag(xml, name) {
     const paired = new RegExp(`<ts:${name}>([\\s\\S]*?)</ts:${name}>`).exec(xml);
     if (paired)
         return paired[1].trim();
-    return new RegExp(`<ts:${name}\\s*/>`).test(xml) ? '' : '';
+    // A self-closing element carries no text either way.
+    return '';
 }
 /** Classify the allowed/type pair back into a caller-facing mode. */
 function classifyBuffering(allowed, type) {
