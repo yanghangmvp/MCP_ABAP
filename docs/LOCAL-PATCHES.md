@@ -41,23 +41,42 @@ checkSourceOrThrow      checkObjectAndReport
 
 ### 因此，改动的正确姿势
 
+已固化成脚本，不要手搓：
+
+```bash
+npm run build                                 # 编译到 .build-out，只补 dist 缺的文件
+node scripts/build-safe.mjs --only=lib/x.js   # 确认某文件要用 src 版时才覆盖
+npm run build:force                           # 全量覆盖（危险，等同旧行为）
+```
+
+手工步骤等价于：
+
 1. 改 `src/`（保持源码语义可读）。
 2. 编译到临时目录，**不要覆盖 `dist/`**：
    ```bash
    node_modules/.bin/tsc -p tsconfig.json --outDir /tmp/tsc-out
    ```
 3. 只把**本次动到的文件**从 `/tmp/tsc-out` 复制进 `dist/`。
-4. 手工同步 `dist/lib/handlers/groups/*.js` 的注册（`require` + `toolDefinition` 两项）。
+4. 若是新增工具，手工同步 `dist/lib/handlers/groups/*.js` 的注册（`require` + `toolDefinition` 两项）。
 5. 用工具清单回归，确认**数量只增不减**：
    ```bash
    node verify.mjs --env-path=<env>     # 应与改动前一致或 +N
    ```
 
+### 构建保护（已做，2026-11-23）
+
+`npm run build` 之前引用 `scripts/prune-dist.mjs`（该文件不存在），且等于
+`tsc && 覆盖 dist`，跑一次会静默丢 9 个工具、工具数 212 → 203。
+现在 `build` 指向 `scripts/build-safe.mjs`：编译到 `.build-out/` 后逐文件比对，
+只补 `dist` 没有的文件，内容不同的一律保留 `dist` 并列入冲突报告。
+
+完整清单（28 个 dist 独有模块 + 271 个冲突文件）见 **`docs/SRC-VS-DIST.md`**。
+
 ### 根治方向（未做）
 
-要从上游 `github.com/fr0ster/mcp-abap-adt` 找到与当前 `dist` 对应的 commit，把那 9 个 handler 与 4 个函数回填进 `src/`，使源码与产物重新同步。在此之前，**任何人执行 `npm run build` 都会丢功能**。
+那 28 个模块是本地扩展，上游 `fr0ster/mcp-abap-adt` 并没有，所以无法从 GitHub 找回，
+只能逐个反编译（约 2433 行 JS）。回填优先级与理由见 `docs/SRC-VS-DIST.md` 末节。
 
-另：`package.json` 的 `build` 脚本引用 `scripts/prune-dist.mjs`，该文件不存在，所以 `npm run build` 本身也跑不通。
 
 ---
 
