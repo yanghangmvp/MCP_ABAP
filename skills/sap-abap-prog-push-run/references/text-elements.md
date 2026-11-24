@@ -13,7 +13,7 @@
 推送文本元素（`mcp/scripts/push_textelements.js`，JSON 见 `mcp/scripts/textelements/<PROG>.json`）：
 
 ```bash
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env CORR_NR=DEVK900006 TE_FILE=$PWD/scripts/textelements/ZFIR005.json node mcp/scripts/push_textelements.js
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env CORR_NR=DEVK900006 TE_FILE=$PWD/scripts/textelements/ZFIR005.json node mcp/scripts/push_textelements.js
 ```
 
 **★ 增删符号的顺序不一样，别背成一条口诀**

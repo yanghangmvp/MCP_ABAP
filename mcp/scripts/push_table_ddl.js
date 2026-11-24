@@ -2,8 +2,8 @@
 // --- 路径自适应：portable/ = MCP 包目录，env/ = 连接配置目录 ---
 const __path = require('path');
 const REPO_ROOT = process.env.MCP_ABAP_ROOT || __path.resolve(__dirname, '..');
-const MCP_ROOT = process.env.MCP_PROJECT || __path.join(REPO_ROOT, 'portable');
-const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'dev.env');
+const MCP_ROOT = process.env.MCP_PROJECT || __path.join(REPO_ROOT, 'src');
+const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'onprem', 'dev.env');
 /**
  * 直接走 ADT 推送「已存在表」的 DDL 源码并激活（lock -> PUT -> unlock -> activate -> 复核）。
  * 用于 UpdateTable(MCP) 偶发 CSRF 令牌验证失败时的替代通道。

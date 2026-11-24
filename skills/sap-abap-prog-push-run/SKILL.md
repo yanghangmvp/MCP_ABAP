@@ -35,18 +35,18 @@ agent_created: true
 |---|---|
 | `mcp/scripts/push_prog_source.js` | `SAP_ENV_FILE=/tmp/sap300.env`（读 env 文件的 `SAP_CLIENT`）**或** `SAP_CLIENT_OVERRIDE=300`（2026-09-29 起支持，与 `adt.js` 同口径，**优先级高于 env 文件**） |
 | `mcp/scripts/call-adt-tool.js` | `SAP_ENV_FILE=/tmp/sap300.env`（脚本读 env 文件的 `SAP_CLIENT`） |
-| `mcp/scripts/adt.js`（query/table/run/dumps） | `SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300`（**只认 OVERRIDE 变量，env 文件里的 SAP_CLIENT 对它无效**） |
+| `mcp/scripts/adt.js`（query/table/run/dumps） | `SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300`（**只认 OVERRIDE 变量，env 文件里的 SAP_CLIENT 对它无效**） |
 
 生成 300 环境文件：
 ```bash
-awk '{if($0~/^SAP_CLIENT=/)print "SAP_CLIENT=300"; else print}' mcp/portable/env/onprem/dev.env > /tmp/sap300.env && chmod 600 /tmp/sap300.env
+awk '{if($0~/^SAP_CLIENT=/)print "SAP_CLIENT=300"; else print}' mcp/src/env/onprem/dev.env > /tmp/sap300.env && chmod 600 /tmp/sap300.env
 ```
 判断实际落到哪个集团：看输出 `[adt] client = N`。**$TMP 对象是集团相关的**，测试报表必须建在目标集团。
 
 **⚠ 可传输对象（非 $TMP）推送报 403 时先换集团，别当权限问题**：
 报 `Object R3TR PROG ZXXXX locked in task DEVK900007 (USER) not specified for this client`
 ＝ 该对象已在**另一个集团**的任务里被锁，**换回请求所属集团再推即可**
-（实例：`ZFIB001` 用 `SAP_ENV_FILE=/tmp/sap300.env` 报 403，用 `mcp/portable/env/onprem/dev.env`＝100 一次通过）。
+（实例：`ZFIB001` 用 `SAP_ENV_FILE=/tmp/sap300.env` 报 403，用 `mcp/src/env/onprem/dev.env`＝100 一次通过）。
 `$TMP` 对象不受此限，两个集团都能推。
 
 ## 1. 推送报表
@@ -107,12 +107,12 @@ SAP_ENV_FILE=/tmp/sap300.env SRC_FILE=$PWD/scripts/ZZTEST_XXX.abap \
 ### 1.1 ★ 报表交付标准四步（缺一步就是半成品）
 
 ```bash
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/<生成器>.js               # 1. 源码 + 文本元素 + CUA 配置（生成器是项目私有脚本，自己写）
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env SRC_FILE=$PWD/FICO/<PROG>_<描述>.abap \
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/<生成器>.js               # 1. 源码 + 文本元素 + CUA 配置（生成器是项目私有脚本，自己写）
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env SRC_FILE=$PWD/FICO/<PROG>_<描述>.abap \
   node mcp/scripts/push_prog_source.js                                  # 2. 推源码并激活
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env PROGS=B,C,D \
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env PROGS=B,C,D \
   node mcp/scripts/push_textelements.js                                 # 3. 文本元素（PUT 完必须单独激活，见 §6.0）
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/gen_cua.js               # 4. GUI 状态（功能码 + 图标 + 文本）
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/gen_cua.js               # 4. GUI 状态（功能码 + 图标 + 文本）
 ```
 
 **第 4 步最容易漏**：不做的话程序能跑、文本也对，但工具栏上一个自定义按钮都没有。
@@ -121,7 +121,7 @@ SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/gen_cua.js   
 ## 2. 运行
 
 ```bash
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 node mcp/scripts/adt.js run ZZTEST_XXX
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 node mcp/scripts/adt.js run ZZTEST_XXX
 ```
 - `run` 走 `/sap/bc/adt/programs/programrun/<name>`，`Accept: text/plain`，服务端把结果渲染成文本表返回。
 - **带选择屏幕的报表也能跑**（2026-10-12 更正）：`ZIFLOG_VIEW`（`SELECT-OPTIONS` ×4 + `PARAMETERS`）
@@ -139,7 +139,7 @@ SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 node m
   - **实测反例（2026-09-29）**：`SET LOCALE LANGUAGE '1'.` / `sy-langu = '1'.` **都改不动 BAPI 的取文本语言** —— 见 §6.4。想在 ADT 无头会话下切语言，**唯一有效手段是 HTTP 头 `sap-language`**。
 - **会话语言由 HTTP 头决定**：`adt.js` 支持 `SAP_LANGUAGE_OVERRIDE`（2026-09-29 起）——
   ```bash
-  SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 SAP_LANGUAGE_OVERRIDE=zh node mcp/scripts/adt.js run ZTEST_XXX
+  SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 SAP_LANGUAGE_OVERRIDE=zh node mcp/scripts/adt.js run ZTEST_XXX
   ```
   不传则取会话默认（`client 100` 实测 `sy-langu='1'` / `client 300` 实测 `'E'`）。**BAPI 标准消息文本、`TSPAT` 产品组文本、`T100` 消息文本都按这个语言查**。
 

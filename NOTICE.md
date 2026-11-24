@@ -19,17 +19,17 @@
 | 新增 `bin/mcp-abap-adt.js`（stdio 入口）、`package.json`（运行期依赖清单） | 免构建、免 `npm install` |
 | 新增 `install.mjs` | 生成 env（600 权限）+ 合并 `~/.workbuddy/mcp.json` 并自动备份，支持多系统 `--name`、交互式填写、`--uninstall`、`--env-only` |
 | 新增 `verify.mjs` | 离线验证 server 启动与工具数量，`--sql` 做端到端链路验证 |
-| 新增 `mcp/portable/env/onprem/dev.env.example`、`INSTALL.md`、`TOOLS.md` | 配置模板、安装说明、210 个工具清单 |
+| 新增 `mcp/src/env/onprem/dev.env.example`、`INSTALL.md`、`TOOLS.md` | 配置模板、安装说明、202 个工具清单 |
 | 新增 `mcp/scripts/` 17 个 ADT 直连脚本 | 补 MCP 工具的能力缺口（指定集团、跑 SQL、看 ST22、文本元素回读、批量激活、CUA 登记、E2E 探针生成等） |
 | 新增 `mcp/docs/` | 把实施过程中踩过的坑与作业约定沉淀成可复用的清单 |
 
-打包后实测：210 个工具可列出、`GetSqlQuery` 端到端连通、stdio 与 http 两种传输均正常。
+打包后实测：202 个工具可列出、`GetSqlQuery` 端到端连通、stdio 与 http 两种传输均正常。
 
 ## 版本策略
 
 **锁定 7.0.3，不跟随上游 19.x 升级。** 理由是这批作业脚本与现场的 ADT 行为（CSRF、锁、激活报文、文本元素资源）做过成体系的联调验证；升级主版本会一并改变工具名、入参与内部会话行为，必须重跑工具集回归后才能切。需要升级时，按下列顺序：
 
-1. 在新分支上替换 `mcp/portable/dist` 与依赖清单；
+1. 在新分支上替换 `mcp/src/dist` 与依赖清单；
 2. 用 `verify.mjs` 跑工具集与端到端连通；
 3. 逐脚本回归 `mcp/scripts/` 里的 ADT 直连流程（尤其 LOCK / PUT / UNLOCK / ACTIVATE）；
 4. 更新 `TOOLS.md` 与本文档的版本记录。

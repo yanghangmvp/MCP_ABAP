@@ -3,7 +3,7 @@
 > 首次使用请先读本文件（INSTALL.md）。
 > 本包版本 **v7.0.3**，打包日期 **2026-10-23**。已剔除开发依赖（tsx / biome / @types）与可选的 kerberos 原生包，
 > 并对 node_modules 做了扁平化：**包内最长相对路径由 250 字符降到 130 字符**，Windows 解压不再报「名称太长」。
-> 打包后已实测：210 个工具可列出、`GetSqlQuery` 端到端连通、stdio 与 http 两种传输均正常。
+> 打包后已实测：202 个工具可列出、`GetSqlQuery` 端到端连通、stdio 与 http 两种传输均正常。
 
 免安装、免 `npm install`、不需要外网。解压即用。
 

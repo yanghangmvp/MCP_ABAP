@@ -6,7 +6,7 @@
 
 ```bash
 # 1. 连接配置（从模板复制后填真实值，不要提交）
-cp mcp/portable/env/onprem/dev.env.example mcp/portable/env/onprem/dev.env && chmod 600 mcp/portable/env/onprem/dev.env
+cp mcp/src/env/onprem/dev.env.example mcp/src/env/onprem/dev.env && chmod 600 mcp/src/env/onprem/dev.env
 
 # 2. 依赖（mcp/releases/ 的整包已含 node_modules，源码部署需装一次）
 cd mcp/portable && npm install --omit=dev && cd ../..
@@ -101,6 +101,6 @@ node mcp/scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 
 ## 约定
 
-- 路径自适应：所有脚本以 `REPO_ROOT`（= `mcp/scripts/` 的上一级）为根，`MCP_ROOT` 默认 `mcp/portable/`。换目录放也能跑，或用 `MCP_ABAP_ROOT` 显式指定。
+- 路径自适应：所有脚本以 `REPO_ROOT`（= `mcp/scripts/` 的上一级）为根，`MCP_ROOT` 默认 `mcp/src/`。换目录放也能跑，或用 `MCP_ABAP_ROOT` 显式指定。
 - 脚本里的对象名、传输号、集团号都是**占位示例**（`ZMY_*` / `DEVK9xxxxx`），跑之前换成自己的。
 - 新增脚本照这个写：顶部 `require` 之后先放路径自适应三行，再接业务逻辑；用法写在文件头注释里。

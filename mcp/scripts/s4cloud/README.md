@@ -12,7 +12,7 @@ On-Premise 那套脚本走 **Basic Auth**；公有云走 **SAML/IAS → reentran
 # 依赖：Playwright（自动登录用）+ 一个 ABAP Cloud 租户的 IAS 账号
 npm i playwright playwright-core
 
-# 目录约定（S4_ROOT 可改）—— 公有云配置独占 mcp/portable/env/s4cloud/，不与 OP 混放
+# 目录约定（S4_ROOT 可改）—— 公有云配置独占 mcp/src/env/s4cloud/，不与 OP 混放
 $S4_ROOT/env/s4cloud/ias.env               # IAS_USER=... / IAS_PASSWORD=...（权限 600，顶格写，不能带 #）
 $S4_ROOT/env/s4cloud/s4cloud.env           # 租户域名 / 通信用户 / OAuth client（令牌脚本读它）
 $S4_ROOT/env/s4cloud/.s4cloud-session      # 080 会话，脚本自动生成
@@ -20,7 +20,7 @@ $S4_ROOT/env/s4cloud/.s4cloud-session-100  # 100 会话
 $S4_ROOT/env/s4cloud/.ias-profile/         # IAS 登录态（Playwright 持久化 profile）
 $S4_ROOT/env/s4cloud/.ias-profile-100/     # 100 的登录态
 
-# OP 配置另放 mcp/portable/env/onprem/，两套互不覆盖：
+# OP 配置另放 mcp/src/env/onprem/，两套互不覆盖：
 $S4_ROOT/env/onprem/dev.env                # Basic Auth 连接参数
 ```
 

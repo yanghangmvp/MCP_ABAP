@@ -3,8 +3,8 @@
  * 打包便携版（portable）：产出免 npm install、免外网、解压即用的 zip。
  *
  * 用法:
- *   node scripts/pack-portable.mjs                  # 打包，输出到 portable/
- *   node scripts/pack-portable.mjs --out /tmp       # 指定输出目录
+ *   node scripts/pack-portable.mjs                  # 打包，输出到 release-out/
+ *   node scripts/pack-portable.mjs --out ../../releases   # 指定输出目录（仓库发布位）
  *   node scripts/pack-portable.mjs --skip-install   # 复用上次 stage 的 node_modules
  *
  * 设计约束（与 2026-09 ~ 2026-11 手工打出的包保持一致）:
@@ -34,7 +34,7 @@ const opt = (name, def) => {
 };
 const flag = (name) => argv.includes(name);
 
-const OUT_DIR = path.resolve(opt('--out', path.join(ROOT, 'portable')));
+const OUT_DIR = path.resolve(opt('--out', path.join(ROOT, 'release-out')));
 const SKIP_INSTALL = flag('--skip-install');
 
 const die = (msg) => {
@@ -151,8 +151,8 @@ if (fs.existsSync(installMd)) {
 // ---------- 3. 重建扁平依赖 ----------
 step('安装运行时依赖（重建扁平树）');
 if (SKIP_INSTALL) {
-  const cached = path.join(ROOT, 'portable', '.nm-cache');
-  if (!fs.existsSync(cached)) die('--skip-install 但 portable/.nm-cache 不存在');
+  const cached = path.join(ROOT, 'release-out', '.nm-cache');
+  if (!fs.existsSync(cached)) die('--skip-install 但 release-out/.nm-cache 不存在');
   fs.cpSync(cached, path.join(stage, 'node_modules'), { recursive: true });
   ok('复用缓存 node_modules');
 } else {

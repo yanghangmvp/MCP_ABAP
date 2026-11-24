@@ -22,8 +22,8 @@
 
 | Client | 角色 | 能否改代码 | 会话文件 |
 |---|---|---|---|
-| `080` | 开发 client（ABAP Environment） | ✅ 唯一可写 | `mcp/portable/env/s4cloud/.s4cloud-session` |
-| `100` | 配置测试 client | ❌ 403 `ExceptionResourceNoAccess` | `mcp/portable/env/s4cloud/.s4cloud-session-100` |
+| `080` | 开发 client（ABAP Environment） | ✅ 唯一可写 | `mcp/src/env/s4cloud/.s4cloud-session` |
+| `100` | 配置测试 client | ❌ 403 `ExceptionResourceNoAccess` | `mcp/src/env/s4cloud/.s4cloud-session-100` |
 
 三条已验证事实：
 
@@ -102,7 +102,7 @@ mcp/scripts/s4-session.sh 080 --force
 | 项 | 规则 |
 |---|---|
 | 公有云脚本默认路径 | `${S4_ENV_DIR:-<S4_ROOT>/env/s4cloud}`；`s4-session.sh`、`s4cloud-sso-auto.js`、`push_class.py` 一致 |
-| OP 脚本默认路径 | `SAP_ENV_FILE`（默认 `<MCP_ROOT>/env/onprem/dev.env`，本仓库安装包内为 `mcp/portable/env/`） |
+| OP 脚本默认路径 | `SAP_ENV_FILE`（默认 `<MCP_ROOT>/env/onprem/dev.env`，本仓库安装包内为 `mcp/src/env/`） |
 | 入库 | `env/` 整个目录不入库，只放 `.example`；OP 与公有云的模板也分开放 |
 | 不该做的事 | 不要把公有云会话文件放进 OP 配置目录，也不要让两套共用同一个 `*.env` |
 

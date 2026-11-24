@@ -37,13 +37,13 @@ agent_created: true
 
 ```bash
 # 域 → 数据元素 → 表，全部挂到同一个请求号，包名 ZFICO
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateDomain \
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateDomain \
   '{"domain_name":"ZDXXX","description":"中文描述","package_name":"ZFICO","transport_request":"DEVK900006","datatype":"CHAR","length":10,"activate":true}'
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateDataElement "$(cat /tmp/dtel.json)"
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateTable ...
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js UpdateTable "$(cat /tmp/tabl.json)"   # 带 ddl_code + activate
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateDataElement "$(cat /tmp/dtel.json)"
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateTable ...
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/call-adt-tool.js UpdateTable "$(cat /tmp/tabl.json)"   # 带 ddl_code + activate
 # 接口入参结构：CreateStructure 一步建好（fields 用 data_element 引用数据元素，优先于 data_type/data_length）
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateStructure "$(cat /tmp/stru.json)"
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateStructure "$(cat /tmp/stru.json)"
 #   {"structure_name":"ZSXXX_HEAD","description":"接口-传入结构","package_name":"ZFICO",
 #    "transport_request":"DEVK900006","activate":true,
 #    "fields":[{"name":"ZBPMLCH","data_element":"ZEZLCBM","description":"BPM付款流程号"}, ...]}

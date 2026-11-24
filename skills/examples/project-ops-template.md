@@ -43,9 +43,9 @@
 
 | 环境 | 地址 / 配置文件 | 集团 | 备注 |
 |---|---|---|---|
-| DEV | `https://sapdev.example.com:44300`，`mcp/portable/env/onprem/dev.env` | 100 | 用户 devuser。**空壳集团** |
+| DEV | `https://sapdev.example.com:44300`，`mcp/src/env/onprem/dev.env` | 100 | 用户 devuser。**空壳集团** |
 | DEV | 同上 + `SAP_CLIENT_OVERRIDE=300` | 300 | **真实数据都在这** |
-| DEV-B | `mcp/portable/env/dev2.env` | 200 | MCP `adt-dev2` |
+| DEV-B | `mcp/src/env/dev2.env` | 200 | MCP `adt-dev2` |
 
 - ★ **100 是空壳**：`BKPF / BSEG / EKKO / EKPO / RSEG / RBKP / ZTFI0002` 全 0 行。
 - ★ **300 有完整数据**：BKPF 793 / BSEG 17783 / RSEG 1050 / ANLA 330。
@@ -63,8 +63,8 @@
 
 ```bash
 # 查询 / 建对象走 MCP 工具通道；以下为工作区脚本
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/prep_object.js PROG ZFIR_0237   # ★改前一次性预取
-SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/adt.js query "<sql>" [rows]   # 亦可 table/run/dumps
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/prep_object.js PROG ZFIR_0237   # ★改前一次性预取
+SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/adt.js query "<sql>" [rows]   # 亦可 table/run/dumps
 SAP_CLIENT_OVERRIDE=300 SAP_LANGUAGE_OVERRIDE=zh node mcp/scripts/adt.js <cmd|run PROG>
 CORR_NR=<父请求号> PKG=ZFICO SRC_FILE=/abs/x.abap node mcp/scripts/push_prog_source.js
 SAP_CLIENT_OVERRIDE=300 SRC_FILE=/abs/x.abap PKG='$TMP' node mcp/scripts/push_prog_source.js  # $TMP 探针
@@ -103,7 +103,7 @@ OBJ=ZXXX OBJ_TYPE=PROG/P OBJ_URI=/sap/bc/adt/... node mcp/scripts/_act_dbg.js  #
   - `Object R3TR PROG ZFIDxxx locked in task DEVK90011x (DEVUSER) not specified for this client`
     ＝ **集团不对**，跟"谁在编辑"无关。换 `corrNr`（父请求/任务号/不传）三种都没用，
     唯一解法是换回**请求所属集团**再推（实测同一程序 100 下 LOCK 立刻 200）。
-- 推可传输对象前先定集团：`mcp/portable/env/onprem/dev.env` 的 `SAP_CLIENT=100` 就是请求所属集团，
+- 推可传输对象前先定集团：`mcp/src/env/onprem/dev.env` 的 `SAP_CLIENT=100` 就是请求所属集团，
   脚本默认值即正确 —— **不要习惯性加 `SAP_CLIENT_OVERRIDE=300`**，那个只给 300 的 `$TMP` 探针/查数据用。
 - 源码、GUI 状态（`D010S/D010L/D010INC` 无 `MANDT`）、**文本池（`TEXTPOOL` 只有 `ID/KEY/ENTRY`，无 `MANDT`）**
   三者**都跨集团**，在请求所属集团（100）改一次，两个集团都生效。
@@ -168,7 +168,7 @@ OBJ=ZXXX OBJ_TYPE=PROG/P OBJ_URI=/sap/bc/adt/... node mcp/scripts/_act_dbg.js  #
     （实例：`ZFIR_0237` 现网比归档多 2 处改动）。
     ★★ **文本元素也必须回读（2026-11-11 用户纠错，已造成真实覆盖事故）**：
     `get_source` **只取源码，不含 TEXTPOOL**。对已存在程序做覆盖式推送前，必须
-    `SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/read_textelements.js <PROG> symbols`
+    `SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/read_textelements.js <PROG> symbols`
     与 `... <PROG> selections` 各跑一次，取**激活版**全文存 `backup/<PROG>_textelements_<日期>.json`，
     与 `mcp/scripts/textelements/<PROG>.json` 逐行 diff 后**人工合并**，再 `push_textelements.js`。
     **严禁拿陈旧 JSON 直接推文本元素** —— 用户在 SE38「转到 → 文本元素」前台改的内容会被无痕冲掉，

@@ -2,8 +2,8 @@
 // --- 路径自适应：portable/ = MCP 包目录，env/ = 连接配置目录 ---
 const __path = require('path');
 const REPO_ROOT = process.env.MCP_ABAP_ROOT || __path.resolve(__dirname, '..');
-const MCP_ROOT = process.env.MCP_PROJECT || __path.join(REPO_ROOT, 'portable');
-const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'dev.env');
+const MCP_ROOT = process.env.MCP_PROJECT || __path.join(REPO_ROOT, 'src');
+const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'onprem', 'dev.env');
 /**
  * 推送可执行报表(REPORT)源码到 SAP 并激活（$TMP 默认）。
  * 流程: POST 创建 PROG -> LOCK -> PUT source/main -> UNLOCK -> ACTIVATE

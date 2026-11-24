@@ -1,8 +1,8 @@
 // --- 路径自适应：portable/ = MCP 包目录，env/ = 连接配置目录 ---
 const __path = require('path');
 const REPO_ROOT = process.env.MCP_ABAP_ROOT || __path.resolve(__dirname, '..');
-const MCP_ROOT = process.env.MCP_PROJECT || __path.join(REPO_ROOT, 'portable');
-const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'dev.env');
+const MCP_ROOT = process.env.MCP_PROJECT || __path.join(REPO_ROOT, 'src');
+const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'onprem', 'dev.env');
 /**
  * 只读：拉取程序**激活版**文本元素（文本符号 / 选择文本）并打印，便于核对与 grep。
  *

@@ -1,8 +1,8 @@
 // --- 路径自适应：portable/ = MCP 包目录，env/ = 连接配置目录 ---
 const __path = require('path');
 const REPO_ROOT = process.env.MCP_ABAP_ROOT || __path.resolve(__dirname, '..');
-const MCP_ROOT = process.env.MCP_PROJECT || __path.join(REPO_ROOT, 'portable');
-const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'dev.env');
+const MCP_ROOT = process.env.MCP_PROJECT || __path.join(REPO_ROOT, 'src');
+const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'onprem', 'dev.env');
 /**
  * 推送函数组 include 源码：lock -> PUT -> unlock（不激活，激活交给 ActivateFunctionGroup/ActivateObjects）
  * 与 push_fm_source.js 同源，区别只在目标 URI 是 includes/<inc>/source/main。

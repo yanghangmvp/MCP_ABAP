@@ -1,8 +1,8 @@
 // --- 路径自适应：portable/ = MCP 包目录，env/ = 连接配置目录 ---
 const __path = require('path');
 const REPO_ROOT = process.env.MCP_ABAP_ROOT || __path.resolve(__dirname, '..');
-const MCP_ROOT = process.env.MCP_PROJECT || __path.join(REPO_ROOT, 'portable');
-const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'dev.env');
+const MCP_ROOT = process.env.MCP_PROJECT || __path.join(REPO_ROOT, 'src');
+const DEFAULT_ENV_FILE = __path.join(MCP_ROOT, 'env', 'onprem', 'dev.env');
 /**
  * 通用 ADT 直连工具（独立会话，可指定集团）
  *
