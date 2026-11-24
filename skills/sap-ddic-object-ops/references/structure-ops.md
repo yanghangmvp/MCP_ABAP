@@ -8,10 +8,10 @@
 
 ```bash
 # 1) 取当前 DDL 备份（结构变更前必做）
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js GetStructure '{"structure_name":"ZSFII003_H"}'
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js GetStructure '{"structure_name":"ZSFII003_H"}'
 # 2) 用脚本删掉目标字段行，产出新 DDL，封装参数文件
 # 3) 提交（activate=true 一步到位）
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js UpdateStructure "$(cat /tmp/xxx_update.json)"
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js UpdateStructure "$(cat /tmp/xxx_update.json)"
 #    参数：{structure_name, ddl_code, transport_request, activate}
 ```
 

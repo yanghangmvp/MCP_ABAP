@@ -9,9 +9,9 @@
 **工具（MCP，经 `mcp/scripts/call-adt-tool.js` 调用）**：
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js DeleteStructure '{"structure_name":"ZBPM_ISP016_HEAD_S","transport_request":"DEVK900006"}'
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js DeleteTableType '{"table_type_name":"ZBPM_ISP016_ITEM_T","transport_request":"DEVK900006"}'
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js DeleteTable      '{"table_name":"ZTEPIC07","transport_request":"DEVK900006"}'
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js DeleteStructure '{"structure_name":"ZBPM_ISP016_HEAD_S","transport_request":"DEVK900006"}'
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js DeleteTableType '{"table_type_name":"ZBPM_ISP016_ITEM_T","transport_request":"DEVK900006"}'
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js DeleteTable      '{"table_name":"ZTEPIC07","transport_request":"DEVK900006"}'
 ```
 
 - 参数名**各不相同**：结构 `structure_name` / 表类型 `table_type_name` / 表 `table_name` / 域 `domain_name`。
@@ -59,7 +59,7 @@ SELECT trkorr, as4pos, pgmid, object, obj_name, lockflag FROM e071
 **ADT 侧独立复核（推荐，比读表更权威）**：`GetTransport` 会带出 `wbtype` / `position` / 描述：
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js GetTransport \
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js GetTransport \
   '{"transport_number":"DEVK900006","include_objects":true,"include_tasks":true}'
 ```
 

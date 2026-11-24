@@ -63,8 +63,8 @@
 
 ```bash
 # 查询 / 建对象走 MCP 工具通道；以下为工作区脚本
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/prep_object.js PROG ZFIR_0237   # ★改前一次性预取
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/adt.js query "<sql>" [rows]   # 亦可 table/run/dumps
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/prep_object.js PROG ZFIR_0237   # ★改前一次性预取
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/adt.js query "<sql>" [rows]   # 亦可 table/run/dumps
 SAP_CLIENT_OVERRIDE=300 SAP_LANGUAGE_OVERRIDE=zh node mcp/scripts/adt.js <cmd|run PROG>
 CORR_NR=<父请求号> PKG=ZFICO SRC_FILE=/abs/x.abap node mcp/scripts/push_prog_source.js
 SAP_CLIENT_OVERRIDE=300 SRC_FILE=/abs/x.abap PKG='$TMP' node mcp/scripts/push_prog_source.js  # $TMP 探针
@@ -168,7 +168,7 @@ OBJ=ZXXX OBJ_TYPE=PROG/P OBJ_URI=/sap/bc/adt/... node mcp/scripts/_act_dbg.js  #
     （实例：`ZFIR_0237` 现网比归档多 2 处改动）。
     ★★ **文本元素也必须回读（2026-11-11 用户纠错，已造成真实覆盖事故）**：
     `get_source` **只取源码，不含 TEXTPOOL**。对已存在程序做覆盖式推送前，必须
-    `SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/read_textelements.js <PROG> symbols`
+    `SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/read_textelements.js <PROG> symbols`
     与 `... <PROG> selections` 各跑一次，取**激活版**全文存 `backup/<PROG>_textelements_<日期>.json`，
     与 `mcp/scripts/textelements/<PROG>.json` 逐行 diff 后**人工合并**，再 `push_textelements.js`。
     **严禁拿陈旧 JSON 直接推文本元素** —— 用户在 SE38「转到 → 文本元素」前台改的内容会被无痕冲掉，

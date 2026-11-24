@@ -51,7 +51,7 @@ node install.mjs --name=dev \
   --pass=YOUR_PASSWORD
 ```
 
-   也可以直接 `node install.mjs` 交互式填写（密码不回显）。脚本会生成 `env/onprem/dev.env` 并把 `adt-dev` 合并进 `~/.workbuddy/mcp.json`。
+   也可以直接 `node install.mjs` 交互式填写（密码不回显）。脚本会生成 `mcp/portable/env/onprem/dev.env` 并把 `adt-dev` 合并进 `~/.workbuddy/mcp.json`。
 4. **完全退出并重启** WorkBuddy，到连接器/MCP 管理页对 `adt-dev` 点「信任」。只关窗口不生效。
 5. 自检：
 

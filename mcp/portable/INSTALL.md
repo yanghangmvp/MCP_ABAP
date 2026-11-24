@@ -56,7 +56,7 @@ node install.mjs --name=dev \
 
 脚本会做两件事：
 
-1. 生成 `env/onprem/dev.env`（权限 600，只有你可读）
+1. 生成 `mcp/portable/env/onprem/dev.env`（权限 600，只有你可读）
 2. 把条目合并进 `~/.workbuddy/mcp.json`（**改动前自动备份**为 `mcp.json.bak.<时间戳>`）
 
 想接多套系统（dev / qas / prd），换个 `--name` 再跑一次即可，互不覆盖。
@@ -152,7 +152,7 @@ mcp-abap-adt/
 ```
 
 > 公有云（ABAP Cloud）不走 `install.mjs`：它需要先跑浏览器 SSO 换会话，
-> 配置放 `env/s4cloud/`，步骤见仓库 `mcp/scripts/s4cloud/README.md`。
+> 配置放 `mcp/portable/env/s4cloud/`，步骤见仓库 `mcp/scripts/s4cloud/README.md`。
 
 其他命令：
 

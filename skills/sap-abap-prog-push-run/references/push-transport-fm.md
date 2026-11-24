@@ -8,7 +8,7 @@
 创建/LOCK/PUT 都要带 **父请求号**（不是任务号，传任务号会报对象已被锁）：
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env CORR_NR=DEVK900006 PKG=ZFICO SRC_FILE=/abs/x.abap node mcp/scripts/push_prog_source.js
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env CORR_NR=DEVK900006 PKG=ZFICO SRC_FILE=/abs/x.abap node mcp/scripts/push_prog_source.js
 ```
 
 - 脚本用 `CORR_Q(first)` 在 CREATE / LOCK / PUT 三处拼 `corrNr=`（**PUT 也要带**，只带 LOCK 会 400 `Parameter corrNr could not be found`）。
@@ -30,7 +30,7 @@ Object LIMU FUNC ZBPM_ISP002 locked in task DEVK900007 (DEVUSER) not specified f
 
 ```bash
 # ✅ 正确：模块池/函数模块改源码，用请求所属的 client
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env CORR_NR=DEVK900006 \
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env CORR_NR=DEVK900006 \
   TARGET_GROUP=ZFG_BPM002 TARGET_FM=ZBPM_ISP002 \
   SRC_FILE=$PWD/scripts/ZBPM_ISP002_new.abap node mcp/scripts/push_fm_source.js
 ```
@@ -49,7 +49,7 @@ SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env CORR_NR=DEVK900006 \
 
 ```bash
 # ✅ 新程序 / 老程序都这么推（已存在时脚本会自动回写标题）
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env CORR_NR=DEVK900006 PKG=ZGL DESC="接口报文日志查询" \
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env CORR_NR=DEVK900006 PKG=ZGL DESC="接口报文日志查询" \
   SRC_FILE=/abs/x.abap node mcp/scripts/push_prog_source.js
 ```
 
@@ -65,7 +65,7 @@ SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env CORR_NR=DEVK900006 PKG=ZGL DESC="�
 ### 5.2 函数模块（FM）推送
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env CORR_NR=DEVK900006 TARGET_GROUP=ZFG_BPM002 TARGET_FM=ZBPM_ISP002 \
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env CORR_NR=DEVK900006 TARGET_GROUP=ZFG_BPM002 TARGET_FM=ZBPM_ISP002 \
   SRC_FILE=/abs/x.abap node mcp/scripts/push_fm_source.js
 ```
 
@@ -75,7 +75,7 @@ SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env CORR_NR=DEVK900006 TARGET_GROUP=ZF
 
 ```bash
 # ① 拉回源码与推送源逐字 diff
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/get_source.js FM ZBPM_ISP002 ZFG_BPM002 --out=/tmp/after.abap
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/get_source.js FM ZBPM_ISP002 ZFG_BPM002 --out=/tmp/after.abap
 diff <(tr -d '\r' < /tmp/after.abap) <(tr -d '\r' < 推送源.abap)
 # ② 未激活对象应为 0：GET /sap/bc/adt/activation/inactiveobjects，过滤 adtcore:name
 ```
@@ -98,11 +98,11 @@ ENDFORM.  " ← 判断依据：报错行号指向 FORM，而不是 FUNCTION 顶�
 
 ```bash
 # ① 列函数组的全部 include
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/adt.js query \
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/adt.js query \
   "SELECT master, include FROM d010inc WHERE master = 'SAPLZFG_BPM002'"
 #   → LZFG_BPM002$01（TOP）/ LZFG_BPM002U01（PBO…）/ LZFG_BPM002F01（FORM）/ ZGSP_1C_RFC_LOGGER …
 # ② 拉 FORM include（名字规律：L<函数组>F01）
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/get_source.js INCL LZFG_BPM002F01 --out=/tmp/x.abap
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/get_source.js INCL LZFG_BPM002F01 --out=/tmp/x.abap
 grep -nE "^FORM|^ENDFORM" /tmp/x.abap        # ★ 用 -E，BSD grep 不认 \|
 ```
 **判据**：主源码里 `PERFORM frm_xxx` 有调用点、但全文搜不到 `FORM frm_xxx`，就是它躺在 include 里（别误判成"这段逻辑没实现"）。
@@ -114,7 +114,7 @@ grep -nE "^FORM|^ENDFORM" /tmp/x.abap        # ★ 用 -E，BSD grep 不认 \|
 **接口是否可被外围（RFC/HTTP）调用：查 `ENLFDIR`**（注意是 `ENLFDIR`，`ENLFD` 报「找不到」）：
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/adt.js query \
+SAP_ENV_FILE=$PWD/mcp/portable/env/onprem/dev.env node mcp/scripts/adt.js query \
   "SELECT funcname, area, active FROM enlfdir WHERE funcname LIKE 'ZBPM_ISP%'"
 # ACTIVE='X' 即远程启用；新建的函数默认在表内，无需手工勾选
 ```

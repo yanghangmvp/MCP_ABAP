@@ -22,8 +22,8 @@
 
 | Client | 角色 | 能否改代码 | 会话文件 |
 |---|---|---|---|
-| `080` | 开发 client（ABAP Environment） | ✅ 唯一可写 | `env/s4cloud/.s4cloud-session` |
-| `100` | 配置测试 client | ❌ 403 `ExceptionResourceNoAccess` | `env/s4cloud/.s4cloud-session-100` |
+| `080` | 开发 client（ABAP Environment） | ✅ 唯一可写 | `mcp/portable/env/s4cloud/.s4cloud-session` |
+| `100` | 配置测试 client | ❌ 403 `ExceptionResourceNoAccess` | `mcp/portable/env/s4cloud/.s4cloud-session-100` |
 
 三条已验证事实：
 

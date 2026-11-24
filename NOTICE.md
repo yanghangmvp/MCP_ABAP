@@ -19,7 +19,7 @@
 | 新增 `bin/mcp-abap-adt.js`（stdio 入口）、`package.json`（运行期依赖清单） | 免构建、免 `npm install` |
 | 新增 `install.mjs` | 生成 env（600 权限）+ 合并 `~/.workbuddy/mcp.json` 并自动备份，支持多系统 `--name`、交互式填写、`--uninstall`、`--env-only` |
 | 新增 `verify.mjs` | 离线验证 server 启动与工具数量，`--sql` 做端到端链路验证 |
-| 新增 `env/onprem/dev.env.example`、`INSTALL.md`、`TOOLS.md` | 配置模板、安装说明、210 个工具清单 |
+| 新增 `mcp/portable/env/onprem/dev.env.example`、`INSTALL.md`、`TOOLS.md` | 配置模板、安装说明、210 个工具清单 |
 | 新增 `mcp/scripts/` 17 个 ADT 直连脚本 | 补 MCP 工具的能力缺口（指定集团、跑 SQL、看 ST22、文本元素回读、批量激活、CUA 登记、E2E 探针生成等） |
 | 新增 `mcp/docs/` | 把实施过程中踩过的坑与作业约定沉淀成可复用的清单 |
 
