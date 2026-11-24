@@ -1,3 +1,4 @@
 *.zip
 release-out/
 .DS_Store
+.backup/

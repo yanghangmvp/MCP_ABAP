@@ -1,6 +1,6 @@
 ---
 name: sap-abap-prog-push-run
-description: 在 ADT/MCP 通道上推送、激活、无头运行 ABAP 报表（REPORT）并产出测试报告（跨项目通用）。主册只放主干：PROG 创建/激活报文的协议细节、按 env 文件或 SAP_CLIENT_OVERRIDE 切集团、项目模版对齐的硬指标自检清单、报表交付标准四步、adt.js run 的适用边界（ALV 自动降级、WRITE 在 ALV 之前必 500、验文本元素要 SAP_LANGUAGE_OVERRIDE=zh）。专题在 references/：挂传输请求与推函数模块（含 FG 内 FORM 形参类型必须与标准 FM 逐字一致）、文本元素与消息类、ALV 自定义按钮（S/4 下 function ALV 已断，走 CUA 功能码）、无头 500 的根因定位、探针设计与「E2E 不得手工复位」纪律、ABAP/SQL 语法与激活报错速查、生产订单状态操作。当需要新建/更新 $TMP 测试报表、跑 SAP 端回归用例、推送函数模块或文本元素、给 ALV 加按钮、或 SAP 只回一句拼接消息/一个 500 需要定位根因时加载。
+description: ADT/MCP 通道上推送、激活、无头运行 ABAP 报表并产出测试报告，跨项目通用。主册：PROG 创建激活的协议细节、按 env 或 SAP_CLIENT_OVERRIDE 切集团、模版硬指标自检、报表交付标准四步、adt.js run 边界（ALV 自动降级、WRITE 在 ALV 前必 500）。references 七册：挂请求与推 FM、文本元素与消息类、ALV 自定义按钮、无头 500 根因、探针与 E2E 纪律、语法 / 激活报错速查、生产订单状态。要推源码、跑回归、给 ALV 加按钮、定位 500 时加载。
 agent_created: true
 ---
 
@@ -116,7 +116,7 @@ SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/gen_cua.js        
 ```
 
 **第 4 步最容易漏**：不做的话程序能跑、文本也对，但工具栏上一个自定义按钮都没有。
-详见 §7.5 与技能 `sap-cua-gui-status-functions`。
+详见 §7.5 与技能 `sap-tcode-cua-setup`。
 
 ## 2. 运行
 

@@ -153,8 +153,7 @@ cp -r skills/sap-* ~/.workbuddy/skills/     # 装进 WorkBuddy
 | `sap-abap-prog-push-run` | 报表侧全流程：推送 / 激活 / 无头运行 / 500 定位 / ALV 按钮与 GUI 状态 / 文本元素 / **批导双按钮状态机** / **E2E 探针纪律** / 测试报告 |
 | `sap-ddic-object-ops` | 域 / 数据元素 / 表 / 结构 / 表类型的建与改 |
 | `sap-json-interface-mapping` | 接口报文键名命中契约、`compress` 丢空值、三形态探针 |
-| `sap-cua-gui-status-functions` | 批量登记 GUI 状态功能码，绕开 SE41 |
-| `sap-tcode-create` | 批量建事务码 |
+| `sap-tcode-cua-setup` | 报表程序的外围对象：批量建事务码（`RPY_TRANSACTION_INSERT`）+ 批量登记 GUI 状态功能码（`gen_cua.js`），两者都绕开 SE93/SE41 人工操作 |
 | `sap-dump-to-excel-cell` | 从 short dump 反查 Excel 出错单元格 |
 | `sap-export-column-mapping` | 导出列 ↔ 源码字段映射（数据对撞，不按标签猜） |
 | `sap-s4hana-cloud-adt-connect` | ADT 接 S/4HANA Cloud 公有云：SAML/IAS 认证链路、会话无人值守续期、写对象的锁与 406/EU510 排错、ABAP Cloud 语言版本禁用清单 |

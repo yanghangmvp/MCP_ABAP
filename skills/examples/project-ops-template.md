@@ -441,8 +441,7 @@ OBJ=ZXXX OBJ_TYPE=PROG/P OBJ_URI=/sap/bc/adt/... node mcp/scripts/_act_dbg.js  #
 | `sap-abap-prog-push-run` | 报表推送/激活/运行/测试报告、集团切换、500 根因定位、嵌套结果集 |
 | `sap-ddic-object-ops` | 域/数据元素/表/结构的建与改、MASTERLANG、代理与假锁 |
 | `sap-json-interface-mapping` | `name_mappings`、大小写、压缩丢空值、三形态探针 |
-| `sap-tcode-create` | `RPY_TRANSACTION_INSERT` 建事务码 |
-| `sap-cua-gui-status-functions` | `gen_cua.js` 批量登记 GUI 状态 |
+| `sap-tcode-cua-setup` | 建事务码、`gen_cua.js` 批量登记 GUI 状态 |
 | `sap-dump-to-excel-cell` | 从 short dump 反查 Excel 出错单元格 |
 | `sap-export-column-mapping` | 自建导出表头 ↔ 源码字段映射 |
 

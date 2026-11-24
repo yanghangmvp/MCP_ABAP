@@ -1,6 +1,6 @@
 ---
 name: sap-ddic-object-ops
-description: 通过 ADT/MCP 通道在 SAP 创建与维护 DDIC 对象（域 / 数据元素 / 表 / 结构 / 表类型）。主册给三条铁律、写对象的动作序列、验证 SQL、卡住速查与建对象脚本的四种范式；专题在 references/：建表（CreateTable 建壳 → UpdateTable 填全量 DDL、S/4 的 deliveryClass 与 CURR 币种两条硬校验、从 abapGit XML 还原、DD09L 缺失只能删了重建）、字段建模（表字段一律挂数据元素、CURR 降级 abap.dec、STRING 走域、DD03T 只认 @EndUserText.label）、结构改造（UpdateStructure 传全量 DDL、内嵌 TTYP 组件实现嵌套返回、删字段的连带检查）、删对象与 E071 补登（R3TR TTYP 会被静默丢弃）。含必踩的假锁：对象主语言被强制成 EN、本机代理导致写请求 socket hang up、MCP 把任何 403 译成 locked by another user / CSRF 失败。当需要建表建数据元素改结构、补字段文本、发现对象 MASTERLANG=E、或 MCP 报锁/CSRF/ECONNRESET 时加载。
+description: 通过 ADT/MCP 通道建与改 DDIC 对象（域 / 数据元素 / 表 / 结构 / 表类型）。主册三条铁律（语言必须 ZH、绕开本机代理、不轻信 locked by another user）、写对象的动作序列、验证 SQL、卡住速查、建对象脚本四范式。references 四册：建表、字段建模、结构改造、删对象与 E071 补登。要建表建数据元素改结构、补字段文本、发现 MASTERLANG=E，或 MCP 报锁 / CSRF / ECONNRESET 时加载。
 agent_created: true
 ---
 

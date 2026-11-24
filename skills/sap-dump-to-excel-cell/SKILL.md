@@ -1,6 +1,6 @@
 ---
 name: sap-dump-to-excel-cell
-description: 从 SAP short dump 反查「上传 Excel 是哪一行哪一列出错」。适用于 ALSM_EXCEL_TO_INTERNAL_TABLE 类上传程序报 CONVT_NO_NUMBER / CX_SY_CONVERSION_NO_NUMBER（例如 "CNY" cannot be interpreted as a number），需要给出可操作的 Excel 行列坐标时。含 dump 解法（LS_EXC_DATA 变量、ROW 与 Excel 行号的偏移规律）+ 用 local-office MCP 复现 ALSM 读取顺序按 sy-tabix 精确定位的做法。
+description: 从 SAP short dump 反查「上传 Excel 是哪一行哪一列出错」，需要给出可操作的 Excel 行列坐标时加载。适用于 ALSM_EXCEL_TO_INTERNAL_TABLE 类上传程序报 CONVT_NO_NUMBER / CX_SY_CONVERSION_NO_NUMBER（例如「CNY」cannot be interpreted as a number）。含 LS_EXC_DATA 取变量、ROW 与 Excel 行号偏移规律、按 sy-tabix 精确定位。
 agent_created: true
 ---
 

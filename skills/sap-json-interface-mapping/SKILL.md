@@ -1,6 +1,6 @@
 ---
 name: sap-json-interface-mapping
-description: 让 ABAP 出向/入向接口的 JSON 报文字段名精确命中对方契约的完整手法——用 /ui2/cl_json 的 name_mappings 强制大小写（serialize 按 abap 键查、deserialize 按 json 键查，请求与返回必须各备一张表）、compress 置 X 会丢掉取值为空的必选字段、唯一键 abap 导致跨层级同名字段无法分别映射（改名化解）、以及用 $TMP 探针做「基线 / 有映射 / 无压缩」三形态对照 + 逐键断言 + 文档返回样例反序列化的验证套路。当接口报文出现 userId 与 JSFPH 这类混合大小写、或对方要求「字段必须存在（允许为空）」、或怀疑 pretty_name='X' 生成的名字对不上契约时加载。
+description: 让 ABAP 出向/入向接口的 JSON 字段名精确命中对方契约：/ui2/cl_json 的 name_mappings 强制大小写（serialize 按 abap 键查、deserialize 按 json 键查，请求与返回各备一张表）、compress 置 X 会丢掉取值为空的必选字段、abap 唯一键导致跨层级同名字段无法分别映射（改名化解）、$TMP 探针「基线 / 有映射 / 无压缩」三形态对照 + 逐键断言。报文出现 userId 与 JSFPH 这类混合大小写、或对方要求「字段必须存在（允许为空）」时加载。
 agent_created: true
 ---
 

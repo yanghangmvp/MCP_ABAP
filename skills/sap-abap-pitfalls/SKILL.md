@@ -1,6 +1,6 @@
 ---
 name: sap-abap-pitfalls
-description: ABAP 开发踩坑与解法库（跨项目通用）。沉淀自示例客户 DEV ERP 项目 100+ 份交付报告与逐日纠错记录，共约 120 条「现象 → 根因 → 解法」，另附新项目开工 checklist（摸底/动手前/编码自检/交付/收尾五阶段）。覆盖 ADT 激活假成功/假锁判定、ABAP 语法硬约束、「返回成功但数据没变」的静默失效清单、事务与 LUW、F4 与弹窗与 ALV、接口 JSON 与网关、DDIC 建对象、ST22 与探针排查手法、打补丁脚本陷阱。开新 ABAP 项目做开场阅读与开工检查，或遇到「编译通过但激活失败 / 激活成功但运行不对 / 返回 S 但值没变 / 报错文案与真实原因无关 / 按钮点了没反应 / 数据莫名错位」时加载本技能。
+description: ABAP 踩坑与解法库，跨项目通用。约 120 条「现象 → 根因 → 解法」+ 症状速查表 + 新项目开工五阶段 checklist。覆盖 ADT 激活假成功 / 假锁判定、语法硬约束、「返回成功但数据没变」清单、事务与 LUW、F4 与 ALV、接口 JSON、DDIC 建对象、ST22 与探针排查。开新项目做开场阅读，或遇到「编译过但激活失败」「激活成功但跑不对」「报错文案与真因无关」「按钮点了没反应」时加载。
 agent_created: true
 ---
 
@@ -275,8 +275,7 @@ agent_created: true
 | `sap-abap-prog-push-run` | 报表程序的推送、激活、运行、测试报告模板 |
 | `sap-ddic-object-ops` | 域/数据元素/表/结构的建与改操作步骤 |
 | `sap-json-interface-mapping` | `name_mappings` 细节、三形态探针 |
-| `sap-cua-gui-status-functions` | GUI 状态批量登记 |
-| `sap-tcode-create` | 建事务码 |
+| `sap-tcode-cua-setup` | 建事务码、GUI 状态批量登记（两者同构：`$TMP` 报表调宿主 API） |
 | `sap-dump-to-excel-cell` | 从短转储反查 Excel 出错单元格 |
 
 > 项目侧约定（强制 ZH、瘦函数体+FORM、命名规范、交付四步）不在本技能，见你自己项目的作业总纲（写法参照仓库 `skills/examples/project-ops-template.md`）。

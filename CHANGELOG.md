@@ -6,6 +6,31 @@
 
 ---
 
+## 2026-11-24（二）· TCODE 与 CUA 两技能合并，全部技能描述瘦身
+
+**问题**
+技能清单里 `sap-tcode-create`（161 行）与 `sap-cua-gui-status-functions`（329 行）分开挂着，但两者是同一件事的两半：ADT 既没有 tcodes 资源也没有 GUI 状态资源，都是「写 `$TMP` 报表调宿主 API」；CUA 那份自己在第 13 行写着「与 `sap-tcode-create` 同构」。实际作业时建 TCODE 和配工具栏按钮总在同一轮里做，模型要先读一份再读另一份。
+另一件事：十个技能的 `description` 合计约 7.8 KB，是随系统提示常驻的开销，里面却塞着「pfno/but_no 自动挑号、重跑幂等、图标配对校验」这类本该躺在正文的细节。
+
+**根因**
+技能拆分是按「写到哪个对象」切的，不是按「作业时会不会一起出现」切的。`description` 当初是从正文摘要出来的，没做过「常驻成本」这道约束 —— 它只需要让人（和模型）判断「该不该进来」，不需要把进来之后要看的都写了。
+
+**改法**
+- 合并为 `sap-tcode-cua-setup`（494 行）：§0 共同前提（ADT 两个资源都没有）→ §1 事务码 → §2 GUI 状态 → §3 新报表交付三步归属。正文是两份原文的并集，只重排章节号与内部引用，事实逐条保留
+- 九个技能的 `description` 统一压到 380~620 B（合计 7813 → 4826 B，减 38%），触发词一个没删，删掉的是「含 XXX、含 YYY」这类正文清单
+- 交叉引用同步改：`README.md`、`skills/README.md`、`sap-abap-pitfalls`、`sap-abap-prog-push-run`（含 `references/alv-cua.md`）、`examples/project-ops-template.md`
+- `.backup/` 进 `.gitignore`（合并前的两份原文留在本地，不进版本库）
+
+**验证**
+- 合并版 494 行 vs 原文 161+329=490 行；抽查 16 个关键事实点（`ststc_c_type_report` / `RS_TRANSACTION_ADD` / `noPfk` / `GUI_ICTEXT` / `ICON_SELECT_ALL` / `EUDB` / `ioc:` / `D020S` / `EC 801` / `strip_zcodes` 等）全部在位，`HANDDEV02` 正确未出现在脱敏版
+- 十个技能 frontmatter 首行全为 `---`，YAML 可解析
+- 全仓 + 现场 `~/.workbuddy/skills` + `~/Desktop/ABAP-AI` 三处搜旧技能名，除历史日志与 `backup/` 快照外零残留
+
+**顺带修掉的**
+现场 `~/.workbuddy/skills/` 里，`sap-tcode-create` 与 `sap-cua-gui-status-functions` 两份 `SKILL.md` 的 frontmatter 首行是 `\---`（反引号也被转义成 `\``），YAML 解析不出来 —— 即这两份在现场从来没被加载过。合并后自然消失，现场十份首行现已全部为 `---`。
+
+---
+
 ## 2026-11-24 · 收成单仓单一真源，作业脚本参数化
 
 **问题**
