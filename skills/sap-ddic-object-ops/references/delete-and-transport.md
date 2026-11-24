@@ -6,12 +6,12 @@
 
 ## 删除 DDIC 对象（2026-10-10 实测）
 
-**工具（MCP，经 `scripts/call-adt-tool.js` 调用）**：
+**工具（MCP，经 `mcp/scripts/call-adt-tool.js` 调用）**：
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js DeleteStructure '{"structure_name":"ZBPM_ISP016_HEAD_S","transport_request":"DEVK900006"}'
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js DeleteTableType '{"table_type_name":"ZBPM_ISP016_ITEM_T","transport_request":"DEVK900006"}'
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js DeleteTable      '{"table_name":"ZTEPIC07","transport_request":"DEVK900006"}'
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js DeleteStructure '{"structure_name":"ZBPM_ISP016_HEAD_S","transport_request":"DEVK900006"}'
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js DeleteTableType '{"table_type_name":"ZBPM_ISP016_ITEM_T","transport_request":"DEVK900006"}'
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js DeleteTable      '{"table_name":"ZTEPIC07","transport_request":"DEVK900006"}'
 ```
 
 - 参数名**各不相同**：结构 `structure_name` / 表类型 `table_type_name` / 表 `table_name` / 域 `domain_name`。
@@ -59,7 +59,7 @@ SELECT trkorr, as4pos, pgmid, object, obj_name, lockflag FROM e071
 **ADT 侧独立复核（推荐，比读表更权威）**：`GetTransport` 会带出 `wbtype` / `position` / 描述：
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js GetTransport \
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js GetTransport \
   '{"transport_number":"DEVK900006","include_objects":true,"include_tasks":true}'
 ```
 
@@ -135,8 +135,8 @@ INSERT e071 FROM ls_e071.  COMMIT WORK.
 `adt.js dump <id>` 常报 404；走 MCP：
 
 ```bash
-node scripts/call-adt-tool.js RuntimeListFeeds '{"feed_type":"dumps","max_results":25}'
-node scripts/call-adt-tool.js RuntimeGetDumpById '{"dump_id":"<最后一段>"}'
+node mcp/scripts/call-adt-tool.js RuntimeListFeeds '{"feed_type":"dumps","max_results":25}'
+node mcp/scripts/call-adt-tool.js RuntimeGetDumpById '{"dump_id":"<最后一段>"}'
 ```
 
 - `dump_id` **不能含 `/`**，只传 id 的最后一段（带 `%20` 也照传）。

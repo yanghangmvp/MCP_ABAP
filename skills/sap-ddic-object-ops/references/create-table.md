@@ -10,8 +10,8 @@
 `UpdateTable` 只负责写 DDL + 激活。步骤与验证：
 
 ```bash
-node scripts/call-adt-tool.js CreateTable '{"table_name":"ZTEPIC07","description":"票据信息表","package_name":"ZFICO","transport_request":"DEVK900006"}'
-node scripts/call-adt-tool.js UpdateTable "$(cat /tmp/xxx_update.json)"   # 完整 DDL + activate:true
+node mcp/scripts/call-adt-tool.js CreateTable '{"table_name":"ZTEPIC07","description":"票据信息表","package_name":"ZFICO","transport_request":"DEVK900006"}'
+node mcp/scripts/call-adt-tool.js UpdateTable "$(cat /tmp/xxx_update.json)"   # 完整 DDL + activate:true
 # 验证：DD02L.AS4LOCAL='A' / DD09L 有行且与同族表一致 / TADIR.MASTERLANG=1
 #   SELECT tabname, as4local, tabkat, tabart, pufferung, protokoll FROM dd09l WHERE tabname IN ('ZTEPIC01','ZTEPIC07')
 ```

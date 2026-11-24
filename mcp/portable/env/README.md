@@ -32,5 +32,5 @@ env/
 3. 公有云脚本默认读 `${S4_ENV_DIR:-<S4_ROOT>/env/s4cloud}`，可用环境变量覆盖。
 4. 凭据不进交付物、不贴 issue、不回显。
 
-细节见仓库（本包随附源码里没有）：`docs/06-S4HANA公有云实施记录.md` §1.4、
-`scripts/s4cloud/README.md`。
+细节见仓库（本包随附源码里没有）：`mcp/docs/06-S4HANA公有云实施记录.md` §1.4、
+`mcp/scripts/s4cloud/README.md`。

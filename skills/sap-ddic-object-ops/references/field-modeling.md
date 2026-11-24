@@ -11,15 +11,15 @@
 
 ```bash
 # 1) 建域（含固定值）；CreateDomain 需要 package_name，activate:true 一步到位
-node scripts/call-adt-tool.js CreateDomain "$(cat /tmp/doma.json)"
+node mcp/scripts/call-adt-tool.js CreateDomain "$(cat /tmp/doma.json)"
 #   {"domain_name":"ZDFKZT","description":"付款状态","package_name":"ZFICO",
 #    "transport_request":"DEVK900006","datatype":"CHAR","length":15,"decimals":0,
 #    "activate":true,"fixed_values":[{"low":"a","text":"待提交直联"}, ...]}
 #   注意：域值会被存成**大写**（A~Q），CHAR 域默认大小写不敏感
 # 2) 补/改固定值：UpdateDomain 的 fixed_values 是**整块替换**，必须传全量；同样要 package_name
-node scripts/call-adt-tool.js UpdateDomain "$(cat /tmp/doma_fv.json)"
+node mcp/scripts/call-adt-tool.js UpdateDomain "$(cat /tmp/doma_fv.json)"
 # 3) 回读校验
-node scripts/adt.js query "SELECT domname, valpos, domvalue_l, ddtext FROM dd07t \
+node mcp/scripts/adt.js query "SELECT domname, valpos, domvalue_l, ddtext FROM dd07t \
   WHERE domname LIKE 'ZDDJZT' OR domname LIKE 'ZDFKZT'"
 ```
 
@@ -84,10 +84,10 @@ define structure zbpm_isp014_head_s {
 
 ```bash
 # 1) 取当前 DDL 并备份
-node scripts/call-adt-tool.js GetStructure '{"structure_name":"ZTEPIC01"}'   # 存 backup/<表>_<日期>.ddl
+node mcp/scripts/call-adt-tool.js GetStructure '{"structure_name":"ZTEPIC01"}'   # 存 backup/<表>_<日期>.ddl
 # 2) 在锚点 include zscomm_log; 「之前」插入新字段行（include 保持收尾，本项目惯例）
 # 3) 提交
-node scripts/call-adt-tool.js UpdateTable "$(cat /tmp/xxx_update.json)"   # {table_name, ddl_code, transport_request, activate}
+node mcp/scripts/call-adt-tool.js UpdateTable "$(cat /tmp/xxx_update.json)"   # {table_name, ddl_code, transport_request, activate}
 #    成功标志：activated:true + steps_completed 六步
 #    ["lock","check_new_code","update","unlock","check_inactive","activate"]
 # 4) 复核（位置号连续；include 的 CRDAT…UPD_TMSTMP 顺延到表尾）

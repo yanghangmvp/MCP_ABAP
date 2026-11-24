@@ -1,10 +1,10 @@
-# scripts/s4cloud/ · S/4HANA Cloud 公有云通道
+# mcp/scripts/s4cloud/ · S/4HANA Cloud 公有云通道
 
 On-Premise 那套脚本走 **Basic Auth**；公有云走 **SAML/IAS → reentrance ticket → 会话 Cookie**，且必须 HTTP/2 + `stateful` 头。
 两者不能混用，所以单独放一目录。
 
-配套阅读：[docs/06-S4HANA公有云实施记录.md](../../docs/06-S4HANA公有云实施记录.md)、
-技能 [sap-s4hana-cloud-adt-connect](../../skills/sap-s4hana-cloud-adt-connect/SKILL.md)。
+配套阅读：[mcp/docs/06-S4HANA公有云实施记录.md](../../docs/06-S4HANA公有云实施记录.md)、
+技能 [sap-s4hana-cloud-adt-connect](../../../skills/sap-s4hana-cloud-adt-connect/SKILL.md)。
 
 ## 前置
 
@@ -66,7 +66,7 @@ python3 push_ddic.py --type stru --name ZZS_MM008_IN --file ZZS_MM008_IN.ddl \
 
 | 变量 | 作用 |
 |---|---|
-| `S4_ROOT` | 工作根目录（含 `env/`、`scripts/`），默认 `~/ABAP-AI` |
+| `S4_ROOT` | 工作根目录（含 `env/`、`mcp/scripts/`），默认 `~/ABAP-AI` |
 | `S4_ENV_DIR` | 公有云配置目录，默认 `S4_ROOT/env/s4cloud` |
 | `S4_SESSION` | 直接指定会话文件，覆盖 `S4_ROOT/env/s4cloud/.s4cloud-session` |
 | `S4_DEV_API` / `S4_DEV_UI` | 开发 client 域名（默认占位 `my000000`） |
@@ -92,4 +92,4 @@ python3 push_ddic.py --type stru --name ZZS_MM008_IN --file ZZS_MM008_IN.ddl \
 HTTP/2 单连接推源码、语法检查、通道诊断、免密取票、会话注入代理、本地预览转发。
 
 **现在 `push_class.py` + `s4-session.sh` 已覆盖主要用途**，代理那条路（给 MCP 注入 Cookie）也已被"直接读会话文件打 `-api`
-域名"取代，因此不再随包维护。需要时按 `docs/06` 第 10 节的清单自己重写，逻辑都是现成的。
+域名"取代，因此不再随包维护。需要时按 `mcp/docs/06` 第 10 节的清单自己重写，逻辑都是现成的。

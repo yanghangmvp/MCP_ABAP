@@ -152,7 +152,7 @@ mcp-abap-adt/
 ```
 
 > 公有云（ABAP Cloud）不走 `install.mjs`：它需要先跑浏览器 SSO 换会话，
-> 配置放 `env/s4cloud/`，步骤见仓库 `scripts/s4cloud/README.md`。
+> 配置放 `env/s4cloud/`，步骤见仓库 `mcp/scripts/s4cloud/README.md`。
 
 其他命令：
 

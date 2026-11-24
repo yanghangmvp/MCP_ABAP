@@ -10,7 +10,7 @@ agent_created: true
 
 > 本技能负责**报表侧**：推送、激活、运行、诊断、测试报告。
 > **BAPI / 标准函数调用**（参数结构、静默失效、按域选型、语言、对账）见 `sap-abap-bapi-usage`；
-> 项目封装接口（`ZFM_FII001`/`FII003`/`FII001_SPLIT`）的签名属项目私有，见你自己项目的作业总纲（写法参照仓库 `examples/project-ops-template.md`）。
+> 项目封装接口（`ZFM_FII001`/`FII003`/`FII001_SPLIT`）的签名属项目私有，见你自己项目的作业总纲（写法参照仓库 `skills/examples/project-ops-template.md`）。
 
 **主册只留「每次都要走的主干」，专题按需读 `references/`：**
 
@@ -33,9 +33,9 @@ agent_created: true
 
 | 脚本 | 切集团方式 |
 |---|---|
-| `scripts/push_prog_source.js` | `SAP_ENV_FILE=/tmp/sap300.env`（读 env 文件的 `SAP_CLIENT`）**或** `SAP_CLIENT_OVERRIDE=300`（2026-09-29 起支持，与 `adt.js` 同口径，**优先级高于 env 文件**） |
-| `scripts/call-adt-tool.js` | `SAP_ENV_FILE=/tmp/sap300.env`（脚本读 env 文件的 `SAP_CLIENT`） |
-| `scripts/adt.js`（query/table/run/dumps） | `SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300`（**只认 OVERRIDE 变量，env 文件里的 SAP_CLIENT 对它无效**） |
+| `mcp/scripts/push_prog_source.js` | `SAP_ENV_FILE=/tmp/sap300.env`（读 env 文件的 `SAP_CLIENT`）**或** `SAP_CLIENT_OVERRIDE=300`（2026-09-29 起支持，与 `adt.js` 同口径，**优先级高于 env 文件**） |
+| `mcp/scripts/call-adt-tool.js` | `SAP_ENV_FILE=/tmp/sap300.env`（脚本读 env 文件的 `SAP_CLIENT`） |
+| `mcp/scripts/adt.js`（query/table/run/dumps） | `SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300`（**只认 OVERRIDE 变量，env 文件里的 SAP_CLIENT 对它无效**） |
 
 生成 300 环境文件：
 ```bash
@@ -46,14 +46,14 @@ awk '{if($0~/^SAP_CLIENT=/)print "SAP_CLIENT=300"; else print}' env/onprem/dev.e
 **⚠ 可传输对象（非 $TMP）推送报 403 时先换集团，别当权限问题**：
 报 `Object R3TR PROG ZXXXX locked in task DEVK900007 (USER) not specified for this client`
 ＝ 该对象已在**另一个集团**的任务里被锁，**换回请求所属集团再推即可**
-（实例：`ZFIB001` 用 `SAP_ENV_FILE=/tmp/sap300.env` 报 403，用 `portable/env/onprem/dev.env`＝100 一次通过）。
+（实例：`ZFIB001` 用 `SAP_ENV_FILE=/tmp/sap300.env` 报 403，用 `mcp/portable/env/onprem/dev.env`＝100 一次通过）。
 `$TMP` 对象不受此限，两个集团都能推。
 
 ## 1. 推送报表
 
 ```bash
 SAP_ENV_FILE=/tmp/sap300.env SRC_FILE=$PWD/scripts/ZZTEST_XXX.abap \
-  node scripts/push_prog_source.js          # 可选 PKG=ZFICO，默认 $TMP
+  node mcp/scripts/push_prog_source.js          # 可选 PKG=ZFICO，默认 $TMP
 ```
 源码首行必须是 `REPORT zxxx.`（脚本用正则取程序名）。流程：POST 创建 → LOCK → PUT `source/main` → UNLOCK → ACTIVATE。
 
@@ -107,12 +107,12 @@ SAP_ENV_FILE=/tmp/sap300.env SRC_FILE=$PWD/scripts/ZZTEST_XXX.abap \
 ### 1.1 ★ 报表交付标准四步（缺一步就是半成品）
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/<生成器>.js               # 1. 源码 + 文本元素 + CUA 配置（生成器是项目私有脚本，自己写）
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/<生成器>.js               # 1. 源码 + 文本元素 + CUA 配置（生成器是项目私有脚本，自己写）
 SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env SRC_FILE=$PWD/FICO/<PROG>_<描述>.abap \
-  node scripts/push_prog_source.js                                  # 2. 推源码并激活
+  node mcp/scripts/push_prog_source.js                                  # 2. 推源码并激活
 SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env PROGS=B,C,D \
-  node scripts/push_textelements.js                                 # 3. 文本元素（PUT 完必须单独激活，见 §6.0）
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/gen_cua.js               # 4. GUI 状态（功能码 + 图标 + 文本）
+  node mcp/scripts/push_textelements.js                                 # 3. 文本元素（PUT 完必须单独激活，见 §6.0）
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/gen_cua.js               # 4. GUI 状态（功能码 + 图标 + 文本）
 ```
 
 **第 4 步最容易漏**：不做的话程序能跑、文本也对，但工具栏上一个自定义按钮都没有。
@@ -121,7 +121,7 @@ SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/gen_cua.js           
 ## 2. 运行
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 node scripts/adt.js run ZZTEST_XXX
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 node mcp/scripts/adt.js run ZZTEST_XXX
 ```
 - `run` 走 `/sap/bc/adt/programs/programrun/<name>`，`Accept: text/plain`，服务端把结果渲染成文本表返回。
 - **带选择屏幕的报表也能跑**（2026-10-12 更正）：`ZIFLOG_VIEW`（`SELECT-OPTIONS` ×4 + `PARAMETERS`）
@@ -130,7 +130,7 @@ SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 node scrip
 - **★ ALV 报表也能无头验**（2026-10-12 更正，旧结论"带 ALV 必然 500"过宽）：无 GUI 时
   `REUSE_ALV_GRID_DISPLAY*` **自动降级成清单输出**，返回**网格标题 + 列标题 + 数据行**的文本表 ——
   列标题是不是 `TEXT-T0n` 一眼可见。**唯一硬约束：ALV 调用之前一句 `WRITE` 都不能有**，否则必 500
-  `Screen output without connection to user`（探针 `scripts/ZTEST_ALV_HEADLESS.abap` 两版对照坐实）。
+  `Screen output without connection to user`（探针 `mcp/scripts/ZTEST_ALV_HEADLESS.abap` 两版对照坐实）。
   诊断信息挪到 ALV 之后，或塞进列标题/数据行。
 - **验文本元素必须带 `SAP_LANGUAGE_OVERRIDE=zh`**：不传时按用户主语言（本系统 = **EN**）开会话，
   而项目文本池只有 ZH 版 ⇒ 标题/列头**全空**，极易误判成"文本元素没推上去"。
@@ -139,7 +139,7 @@ SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 node scrip
   - **实测反例（2026-09-29）**：`SET LOCALE LANGUAGE '1'.` / `sy-langu = '1'.` **都改不动 BAPI 的取文本语言** —— 见 §6.4。想在 ADT 无头会话下切语言，**唯一有效手段是 HTTP 头 `sap-language`**。
 - **会话语言由 HTTP 头决定**：`adt.js` 支持 `SAP_LANGUAGE_OVERRIDE`（2026-09-29 起）——
   ```bash
-  SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 SAP_LANGUAGE_OVERRIDE=zh node scripts/adt.js run ZTEST_XXX
+  SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 SAP_LANGUAGE_OVERRIDE=zh node mcp/scripts/adt.js run ZTEST_XXX
   ```
   不传则取会话默认（`client 100` 实测 `sy-langu='1'` / `client 300` 实测 `'E'`）。**BAPI 标准消息文本、`TSPAT` 产品组文本、`T100` 消息文本都按这个语言查**。
 
@@ -151,11 +151,11 @@ SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 node scrip
 
 - `ACDOCA-HSL` 为**带符号**金额（借正贷负），校验借贷平衡时要对贷方取 `abs( )`，否则平衡凭证会被误判为不平。
 - 科目/业务伙伴号在 `SKB1` / `LFB1` 里是 **10 位补零**存储：查 `100001` 要写成 `0000100001`，或直接用 `LIKE '%100001%'`。
-- 诊断报表与回归报表都放 `$TMP`、不建请求、不传输，源码同步归档到 `scripts/`。
+- 诊断报表与回归报表都放 `$TMP`、不建请求、不传输，源码同步归档到 `mcp/scripts/`。
 
 ## 9. 测试报告骨架
 
-`scripts/ZZTEST_ISP002_测试报告.md` 是范式，章节：元信息表 → 接口契约（签名/参数/凭证行规则）→ 测试主数据 → 用例与结果表 → 关键用例证据（凭证行明细 + 底表快照）→ 本轮定位并解决的问题（现象 / 排查过程 / 结论 / 处置）→ 遗留事项（责任方）→ 结论。
+`mcp/scripts/ZZTEST_ISP002_测试报告.md` 是范式，章节：元信息表 → 接口契约（签名/参数/凭证行规则）→ 测试主数据 → 用例与结果表 → 关键用例证据（凭证行明细 + 底表快照）→ 本轮定位并解决的问题（现象 / 排查过程 / 结论 / 处置）→ 遗留事项（责任方）→ 结论。
 
 ## 11. 会计凭证过账 / 冲销：走项目封装接口，不要直接调 BAPI
 

@@ -48,7 +48,7 @@ ABAP     重定向回 redirect-url?reentrance-ticket=<票据>              ← �
 退出码 0 = 会话可用；1 = 续期失败（详情 `/tmp/s4-session-refresh.log`）。
 拿到会话后照常 `push_class.py`，**不需要任何人工动作**。
 
-### 实现：`scripts/s4cloud-sso-auto.js`（Playwright 持久化 profile）
+### 实现：`mcp/scripts/s4cloud-sso-auto.js`（Playwright 持久化 profile）
 
 > **配置分两个目录，别混放**：公有云的全部在 `env/s4cloud/`（会话、登录态会过期被重写）；
 > OP 的 Basic Auth 配置在 `env/onprem/`（填一次管半年）。清理会话时误删 OP 配置是踩过的坑。
@@ -109,7 +109,7 @@ python3 ~/.workbuddy/skills/sap-s4hana-cloud-adt-connect/scripts/push_class.py \
 `--user/--password`（走 basic，不用 Cookie）、`--corr <请求号>`（PUT 报 409 已在某请求中锁定时带）、
 `--kind cls|stru|tabl|dtel|tt`（结构/表类型/数据元素走同一个脚本，DDIC 的 corrNr 是必填）。
 
-脚本两份等价来源：技能目录内 `scripts/push_class.py`，或仓库 `scripts/s4cloud/push_class.py`
+脚本两份等价来源：技能目录内 `mcp/scripts/push_class.py`，或仓库 `mcp/scripts/s4cloud/push_class.py`
 （仓库版多 `--kind` 与 `--dry-run`，DDIC 也走它）。会话不存在时先跑 `s4cloud/s4-session.sh`。
 
 ### 推不上去时按这个顺序查（别一上来怀疑权限）
@@ -270,14 +270,14 @@ Partner Demo / TDD 套餐（产品号 8012331）与客户侧 3SL 都是同构的
 [一次性准备]
   租户侧：开发者本人业务用户 → 基于 SAP_BR_DEVELOPER 生成的业务角色，access type 全 Unrestricted
           IAM App F6093_DEV_OBJ_TRAN 激活
-  本机：  scripts/s4cloud-sso.js       浏览器 SSO 换会话
-          scripts/s4cloud-adt-proxy.js 会话注入代理（9797）
+  本机：  mcp/scripts/s4cloud-sso.js       浏览器 SSO 换会话
+          mcp/scripts/s4cloud-adt-proxy.js 会话注入代理（9797）
 
 [每天/会话过期后]
-  node scripts/s4cloud-sso.js
+  node mcp/scripts/s4cloud-sso.js
     → 打印一条 URL，浏览器打开（建议无痕，用带开发权限的用户登录）
     → 脚本抓到票据后立刻建会话，写出 env/s4cloud/.s4cloud-session
-  node scripts/s4cloud-adt-proxy.js 9797 &        # 代理常驻，现读会话文件，刷新无需重启
+  node mcp/scripts/s4cloud-adt-proxy.js 9797 &        # 代理常驻，现读会话文件，刷新无需重启
 ```
 
 `env/s4cloud/s4cloud.env`（MCP 用的配置）：
@@ -397,7 +397,7 @@ POST /sap/bc/adt/deletion/check
 现成脚本（轮询抢锁，抢到就一次性写入 + 激活）：
 
 ```
-node scripts/s4cloud-write-class.js <类名> scripts/abap/<类名>.abap [--tries 20] [--interval 15]
+node mcp/scripts/s4cloud-write-class.js <类名> mcp/scripts/abap/<类名>.abap [--tries 20] [--interval 15]
 ```
 
 ### 附带发现

@@ -24,7 +24,7 @@ agent_created: true
 
 1. **语言必须是 ZH**。MCP 服务端在取不到 `SAP_LANGUAGE` 时会**主动补** `sap-language=EN`
    （`mcp-abap-adt/dist/lib/clients.js`），于是新建对象的 `MASTERLANG` 落成 `E`。
-   `scripts/call-adt-tool.js` 已修（把 env 文件键值注入子进程）；全局 `~/.workbuddy/mcp.json`
+   `mcp/scripts/call-adt-tool.js` 已修（把 env 文件键值注入子进程）；全局 `~/.workbuddy/mcp.json`
    的 `adt-dev` 需带 `"env": {"SAP_LANGUAGE":"ZH","NO_PROXY":"*"}`。
    **DDIC 对象主语言创建后不可修改，错了只能删除重建。**
 2. **必须绕开本机代理**。环境里 `HTTP(S)_PROXY=http://127.0.0.1:50014`，ADT 走它会
@@ -37,13 +37,13 @@ agent_created: true
 
 ```bash
 # 域 → 数据元素 → 表，全部挂到同一个请求号，包名 ZFICO
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js CreateDomain \
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateDomain \
   '{"domain_name":"ZDXXX","description":"中文描述","package_name":"ZFICO","transport_request":"DEVK900006","datatype":"CHAR","length":10,"activate":true}'
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js CreateDataElement "$(cat /tmp/dtel.json)"
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js CreateTable ...
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js UpdateTable "$(cat /tmp/tabl.json)"   # 带 ddl_code + activate
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateDataElement "$(cat /tmp/dtel.json)"
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateTable ...
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js UpdateTable "$(cat /tmp/tabl.json)"   # 带 ddl_code + activate
 # 接口入参结构：CreateStructure 一步建好（fields 用 data_element 引用数据元素，优先于 data_type/data_length）
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js CreateStructure "$(cat /tmp/stru.json)"
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js CreateStructure "$(cat /tmp/stru.json)"
 #   {"structure_name":"ZSXXX_HEAD","description":"接口-传入结构","package_name":"ZFICO",
 #    "transport_request":"DEVK900006","activate":true,
 #    "fields":[{"name":"ZBPMLCH","data_element":"ZEZLCBM","description":"BPM付款流程号"}, ...]}
@@ -52,7 +52,7 @@ SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js Crea
 #   预定义类型字段要中文列标题才写 @EndUserText.label，见 [`references/field-modeling.md`](references/field-modeling.md)。
 ```
 
-- **含中文的参数一律走文件**：`node scripts/call-adt-tool.js <Tool> "$(cat /tmp/xxx.json)"`
+- **含中文的参数一律走文件**：`node mcp/scripts/call-adt-tool.js <Tool> "$(cat /tmp/xxx.json)"`
   —— `call-adt-tool.js` **不解析 `@` 前缀**（`@/tmp/x.json` 只会被当字面量 JSON，解析失败）；
   用 shell 命令替换把文件内容灌进 argv。实测 2026-10-16 建 `ZSFIAIAB_MOUNT_IN` 一次通过。
 - 数据元素参数名分两套：`CreateDataElement` 用 `short_label/medium_label/long_label/heading_label`；
@@ -62,7 +62,7 @@ SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js Crea
   `key mandt : mandt not null;` 起头、**末尾 `include zscomm_log;`**（时间戳结构，包 ZGL）。
 - **DDL 要求 key 字段连续**：FS 里主键字段若散落，必须把 key 提前到主键组。
 
-## 2. 验证 SQL（`node scripts/adt.js query "<SQL>"`）
+## 2. 验证 SQL（`node mcp/scripts/adt.js query "<SQL>"`）
 
 ```sql
 SELECT obj_name, masterlang, devclass FROM tadir WHERE obj_name IN (...)   -- 1=ZH，E=英文
@@ -82,9 +82,9 @@ SQL 不支持 JOIN（报「仅允许一个 SELECT 语句」）、字段名写错
 | 「使用者 X 当前编辑 OBJ」（真锁） | 先 `ZLOCK_LIST` / `ZTEST_ENQ_SHOW`（$TMP 程序，读 `SEQG3`/`SEQG4`）确认锁对象技术名与建立时间。**锁对象技术名不等于 `E_xxx`**：程序 include 的锁是 **`ESRDIRE`**（不是 `E_TRDIR`）。**`DEQUEUE_*` 加 `_scope='3'` 也解不掉别人会话的锁** —— 别在这上面耗时间，找持有者或等超时 |
 | MCP `UpdateDataElement` 报「… is locked by another user or session」 | **ZH 环境下大概率是假锁**。`GetInactiveObjects` 里若没有该对象，说明连写都没写进去。真因：handler 先跑 `validate`（`POST /sap/bc/adt/ddic/dataelements/validation`），对**已存在**对象返 **400**，而 `isAlreadyExistsError()` **只认英文 `already exists`**，中文消息判不出就上抛，再撞上 handler「403 一律译成被锁」的兜底。**结论：ZH 环境 MCP 改不了已存在的数据元素**，改走 `adt_ddic.js` 直连或先删重建。`UpdateDomain` 无此前置不受影响。验证：`adt_ddic.js probe dtel <名>`，或直接打 `POST /sap/bc/adt/ddic/dataelements/validation` 看真实响应（末位带 `sap-language: EN` 可对比中英文消息） |
 | 部分列 SELECT 取回来全空（行数对、字段空） | **`SELECT 列1,列2 … INTO TABLE @<结构表>` 是按「位置」赋值，不是按字段名**。拿 `dd07t` 整行类型接 `domvalue_l, ddtext`，值会落进前两个字段 `DOMNAME`/`DDLANGUAGE`。**不报错不告警**，只有事后取数才发现。修法：自建只含所需列、顺序与 SELECT 列表一致的结构（或 `INTO CORRESPONDING FIELDS OF`） |
-| DDIC 对象激活失败，报 include 里的旧字段 | 见 [`references/structure-ops.md`](references/structure-ops.md) 的「删字段的连带检查」，推送用 `scripts/push_include_source.js` |
+| DDIC 对象激活失败，报 include 里的旧字段 | 见 [`references/structure-ops.md`](references/structure-ops.md) 的「删字段的连带检查」，推送用 `mcp/scripts/push_include_source.js` |
 | DELETE 报 `Parameter corrNr could not be found` | 补 `?corrNr=<请求号>`；能报这个说明锁已放开，是好事 |
-| 需要直连诊断/强删 | `node scripts/adt_ddic.js probe\|unlock\|delete\|activate dtel\|doma\|tabl 名称` |
+| 需要直连诊断/强删 | `node mcp/scripts/adt_ddic.js probe\|unlock\|delete\|activate dtel\|doma\|tabl 名称` |
 | 表/数据元素被删了，要恢复 | 系统内无残留可挖，**找原系统 abapGit XML**；只能靠 `DD03L` 逐字段重建，见 [`references/create-table.md`](references/create-table.md) |
 | 新建表激活报 Annotation / deliveryClass | 见 [`references/create-table.md`](references/create-table.md) |
 | 激活表报 `[E] 维护和保存 <表> 的技术设置` | 表壳没有 DD09L（手工/半途建的表）→ 见 [`references/create-table.md`](references/create-table.md)，**`DeleteTable` 后用 `CreateTable` 重建**，别去补 DD09L |
@@ -101,7 +101,7 @@ ADT 直连请求头（照抄 `@mcp-abap-adt/adt-clients/dist/constants/contentTy
 
 ## 4. 建对象脚本：给范式，缺哪个自己写
 
-仓库 `scripts/` 只收**跨项目通用**的工具（`adt.js` / `adt_ddic.js` / `push_*.js` / `gen_cua.js` / `gen_e2e_harness.js`，清单见 `scripts/README.md`）。
+仓库 `mcp/scripts/` 只收**跨项目通用**的工具（`adt.js` / `adt_ddic.js` / `push_*.js` / `gen_cua.js` / `gen_e2e_harness.js`，清单见 `mcp/scripts/README.md`）。
 
 DDIC 建对象脚本**天生是项目私有**的：字段矩阵、包名、请求号、对象名全是甲方的，收进仓库对别人没用。
 所以这里不给现成脚本，只给四种范式的骨架 —— **改顶部常量即可复用**。
@@ -177,11 +177,11 @@ GetStructure 取现网 DDL
 
 ### 仓库里已有的、这份技能会用到的
 
-- `scripts/adt_ddic.js` — 直连诊断单个对象：`probe|unlock|delete|activate dtel|doma|tabl <名>`（绕开 MCP 的假锁提示）
-- `scripts/adt.js` — `query|table|run|dumps|dump`，验证 SQL 全走它
-- `scripts/push_table_ddl.js` — 推表 DDL
-- `scripts/push_include_source.js` — 推函数组 include（`SRC_FILE` / `GROUP_NAME` / `INCLUDE_NAME` / `SAP_CLIENT_OVERRIDE`）
-- `scripts/push_prog_source.js` — 推可执行报表（见技能 `sap-abap-prog-push-run`）
+- `mcp/scripts/adt_ddic.js` — 直连诊断单个对象：`probe|unlock|delete|activate dtel|doma|tabl <名>`（绕开 MCP 的假锁提示）
+- `mcp/scripts/adt.js` — `query|table|run|dumps|dump`，验证 SQL 全走它
+- `mcp/scripts/push_table_ddl.js` — 推表 DDL
+- `mcp/scripts/push_include_source.js` — 推函数组 include（`SRC_FILE` / `GROUP_NAME` / `INCLUDE_NAME` / `SAP_CLIENT_OVERRIDE`）
+- `mcp/scripts/push_prog_source.js` — 推可执行报表（见技能 `sap-abap-prog-push-run`）
 - `$TMP` 程序（自己建）：`ZLOCK_LIST`（列锁）、`ZDEQ_LOCK`（DEQUEUE_ALL）、`ZTEST_ENQ_SHOW`（印锁明细）
 
 **ADT 写链路的两个必备请求头**（缺一个就会 423 `invalid lock handle`）：

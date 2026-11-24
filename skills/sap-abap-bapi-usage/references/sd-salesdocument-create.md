@@ -72,7 +72,7 @@ FS 或旧经验里常见的字段，在本系统**并不存在**：
 
 **判定原则**：**字段存疑时以「激活报错」为准** —— 编译器报 `Unknown column name "ABGRU"` 就是权威；
 `DD03L` 预读可作参考（本次 `DD03L` 与激活器结论一致，但 `ADT data preview` 对 `DD03L` 的查询在部分场景不可靠）。
-`GetTable`（`node scripts/call-adt-tool.js GetTable '{"table_name":"VBAK"}'`）可拿完整 DDL 复核，注意 `include xxx;` 处不展开。
+`GetTable`（`node mcp/scripts/call-adt-tool.js GetTable '{"table_name":"VBAK"}'`）可拿完整 DDL 复核，注意 `include xxx;` 处不展开。
 
 **对接口的影响**：`ZTERM` / `INCO1` 等**照常传 `BAPISDHD1`** —— BAPI 内部按 S/4 模型写 `VBKD`，调用方无需关心；
 只有「直接 `UPDATE` 底表」的代码才需要避开这些列。

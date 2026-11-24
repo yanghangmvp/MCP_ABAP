@@ -54,11 +54,11 @@ axios 错误对象会把 Basic Auth 凭据、请求头一起打到终端/日志�
 
 ```bash
 # 1) 回读源码（get_source 只取源码，不含文本池）
-node scripts/get_source.js PROG ZMY_PROGRAM --out=backup/before.abap
+node mcp/scripts/get_source.js PROG ZMY_PROGRAM --out=backup/before.abap
 
 # 2) 回读文本元素激活版（symbols / selections 各一次）
-node scripts/read_textelements.js ZMY_PROGRAM symbols   --active > backup/te_symbols.json
-node scripts/read_textelements.js ZMY_PROGRAM selections --active > backup/te_selections.json
+node mcp/scripts/read_textelements.js ZMY_PROGRAM symbols   --active > backup/te_symbols.json
+node mcp/scripts/read_textelements.js ZMY_PROGRAM selections --active > backup/te_selections.json
 
 # 3) diff：换行先规范化（\r\n -> \n、去 BOM），否则整文件全红是假差异
 # 4) 以现网为基线打补丁；改完反向覆盖归档
@@ -69,7 +69,7 @@ node scripts/read_textelements.js ZMY_PROGRAM selections --active > backup/te_se
 ## 四、语言与命名纪律
 
 - 文本一律走文本元素，语言强制 **ZH**（含 DDIC 主语言）；`MESSAGE TEXT-xxx TYPE 'S' WITH n.` 不合法，用辅助 FORM 包一层。
-- 新建对象主语言由 `SAP_LANGUAGE` 决定；通过 MCP 创建时该变量不在上游白名单内，必须显式注入子进程环境（`scripts/call-adt-tool.js` 已处理），否则会被强制补 `sap-language=EN`。
+- 新建对象主语言由 `SAP_LANGUAGE` 决定；通过 MCP 创建时该变量不在上游白名单内，必须显式注入子进程环境（`mcp/scripts/call-adt-tool.js` 已处理），否则会被强制补 `sap-language=EN`。
 - **命名先给方案、请求号由项目方给**：给出「对象类型 + 建议名 + 同前缀已占用清单（TADIR 查重，LIKE 带 `ESCAPE '#'`）+ 编号延续理由」，确认后再建。
 - 已挂请求号的既有对象，后续改动复用原请求号。
 

@@ -153,8 +153,8 @@ ENDLOOP.
 
 执行脚本与程序：
 
-- 创建程序 `scripts/ZTEST_TCODE_CREATE.abap`（$TMP，不传输）
-- 验证程序 `scripts/ZTEST_ZFID001_BTN.abap`
+- 创建程序 `mcp/scripts/ZTEST_TCODE_CREATE.abap`（$TMP，不传输）
+- 验证程序 `mcp/scripts/ZTEST_ZFID001_BTN.abap`
 
 ### 关于 `RS_TRANSACTION_ADD`
 

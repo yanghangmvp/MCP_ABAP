@@ -68,7 +68,7 @@ cp skills/sap-abap-bapi-usage/references/_模板.md \
 判断一个东西该不该独立成技能，看三条：
 
 1. **是不是一次性任务** —— 是的话归位到某份文档，不建技能（例：BDC→BAPI 迁移，改完就结束）
-2. **是不是只对某个项目成立** —— 是的话属项目档案，放 `examples/`（例：某项目的命名规范、系统拓扑）
+2. **是不是只对某个项目成立** —— 是的话属项目档案，放 `skills/examples/`（例：某项目的命名规范、系统拓扑）
 3. **去掉会不会丢知识** —— 不会的话说明它与别处重复，删掉只留一处
 
 三条都不满足（可复用 + 跨项目 + 有独有知识）才独立成技能。
@@ -77,10 +77,10 @@ cp skills/sap-abap-bapi-usage/references/_模板.md \
 
 | 内容 | 在哪 |
 |---|---|
-| ADT 写入六铁律（跨项目确定的硬约束） | [`docs/02-ADT写入铁律.md`](../docs/02-ADT写入铁律.md) |
-| 脚本用法与环境变量 | [`docs/04-作业脚本手册.md`](../docs/04-作业脚本手册.md) 与 [`scripts/README.md`](../scripts/README.md) |
-| 新项目开工到交付的检查清单 | [`docs/05-交付流程与检查清单.md`](../docs/05-交付流程与检查清单.md) |
-| 一个真实项目的作业总纲长什么样 | [`examples/project-ops-template.md`](../examples/project-ops-template.md) |
+| ADT 写入六铁律（跨项目确定的硬约束） | [`mcp/docs/02-ADT写入铁律.md`](../mcp/docs/02-ADT写入铁律.md) |
+| 脚本用法与环境变量 | [`mcp/docs/04-作业脚本手册.md`](../mcp/docs/04-作业脚本手册.md) 与 [`mcp/scripts/README.md`](../mcp/scripts/README.md) |
+| 新项目开工到交付的检查清单 | [`mcp/docs/05-交付流程与检查清单.md`](../mcp/docs/05-交付流程与检查清单.md) |
+| 一个真实项目的作业总纲长什么样 | [`skills/examples/project-ops-template.md`](examples/project-ops-template.md) |
 
 **技能只放「换个项目也成立」的方法与判据。** 环境地址、请求号、甲方命名规范、对象清单属项目私有，一律不进 skills。
 

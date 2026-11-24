@@ -1,4 +1,4 @@
-# scripts/ · ADT 直连作业脚本
+# mcp/scripts/ · ADT 直连作业脚本
 
 不依赖 MCP Server，直接走 ADT REST 接口。独立会话、可指定集团，补 MCP 工具「不能带 client」的短板。
 
@@ -6,13 +6,13 @@
 
 ```bash
 # 1. 连接配置（从模板复制后填真实值，不要提交）
-cp portable/env/onprem/dev.env.example portable/env/onprem/dev.env && chmod 600 portable/env/onprem/dev.env
+cp mcp/portable/env/onprem/dev.env.example mcp/portable/env/onprem/dev.env && chmod 600 mcp/portable/env/onprem/dev.env
 
-# 2. 依赖（releases/ 的整包已含 node_modules，源码部署需装一次）
-cd portable && npm install --omit=dev && cd ..
+# 2. 依赖（mcp/releases/ 的整包已含 node_modules，源码部署需装一次）
+cd mcp/portable && npm install --omit=dev && cd ../..
 
 # 3. 冒烟
-node scripts/adt.js query "SELECT bukrs, butxt FROM t001"
+node mcp/scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 ```
 
 所有脚本都认这三个环境变量：
@@ -20,7 +20,7 @@ node scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 | 变量 | 作用 |
 |---|---|
 | `SAP_ENV_FILE` | 指定另一份连接配置（切环境/切集团最常用） |
-| `SAP_CLIENT_OVERRIDE` | 临时改集团号。**写对象时不要带**，见 `docs/02` 铁律 |
+| `SAP_CLIENT_OVERRIDE` | 临时改集团号。**写对象时不要带**，见 `mcp/docs/02` 铁律 |
 | `SAP_LANGUAGE_OVERRIDE` | 改会话语言，验证文本元素时必须 `zh` |
 
 ## 收录的 17 个
@@ -59,10 +59,10 @@ node scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 
 | 脚本 | 配置目录 | 说明 |
 |---|---|---|
-| `gen_cua.js` | `scripts/cua/config/<PROG>.json` + `scripts/cua/ZCUA_APPLY.tpl.abap` | GUI 状态功能码登记。配置驱动，`pfno` 自动挑号，重跑幂等。仓库给了一份 `ZMY_PROG.json` 作样例，照抄改按钮即可 |
-| `gen_e2e_harness.js` | `scripts/harness/<PROG>.json` | 把生产报表复制成 `$TMP` E2E 探针，切开「ALV 渲染限制」与「真实转储」。配置含 `src` / `out` / `replace` / `dumpForm` 四段 |
+| `gen_cua.js` | `mcp/scripts/cua/config/<PROG>.json` + `mcp/scripts/cua/ZCUA_APPLY.tpl.abap` | GUI 状态功能码登记。配置驱动，`pfno` 自动挑号，重跑幂等。仓库给了一份 `ZMY_PROG.json` 作样例，照抄改按钮即可 |
+| `gen_e2e_harness.js` | `mcp/scripts/harness/<PROG>.json` | 把生产报表复制成 `$TMP` E2E 探针，切开「ALV 渲染限制」与「真实转储」。配置含 `src` / `out` / `replace` / `dumpForm` 四段 |
 
-`gen_e2e_harness.js` 的配置没有通用样例可给（`dumpForm` 是按业务造的测试数据），结构看脚本头注释；`dumpForm` 的写法参照 [`skills/sap-abap-prog-push-run/references/probe-e2e.md`](../skills/sap-abap-prog-push-run/references/probe-e2e.md) §8.0.1 的三段式探针范式。
+`gen_e2e_harness.js` 的配置没有通用样例可给（`dumpForm` 是按业务造的测试数据），结构看脚本头注释；`dumpForm` 的写法参照 [`skills/sap-abap-prog-push-run/references/probe-e2e.md`](../../skills/sap-abap-prog-push-run/references/probe-e2e.md) §8.0.1 的三段式探针范式。
 
 ## 技能里提到但本仓库未收录的 13 个
 
@@ -97,10 +97,10 @@ node scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 | `s4cloud/push_class.py` | 类 / 结构 / 表类型 / 数据元素全流程推送（`--kind`） |
 | `s4cloud/push_ddic.py` | 批量建 DDIC 结构 / 表类型 |
 
-背景与踩坑全景：[docs/06-S4HANA公有云实施记录.md](../docs/06-S4HANA公有云实施记录.md)。
+背景与踩坑全景：[mcp/docs/06-S4HANA公有云实施记录.md](../docs/06-S4HANA公有云实施记录.md)。
 
 ## 约定
 
-- 路径自适应：所有脚本以 `REPO_ROOT`（= `scripts/` 的上一级）为根，`MCP_ROOT` 默认 `portable/`。换目录放也能跑，或用 `MCP_ABAP_ROOT` 显式指定。
+- 路径自适应：所有脚本以 `REPO_ROOT`（= `mcp/scripts/` 的上一级）为根，`MCP_ROOT` 默认 `mcp/portable/`。换目录放也能跑，或用 `MCP_ABAP_ROOT` 显式指定。
 - 脚本里的对象名、传输号、集团号都是**占位示例**（`ZMY_*` / `DEVK9xxxxx`），跑之前换成自己的。
 - 新增脚本照这个写：顶部 `require` 之后先放路径自适应三行，再接业务逻辑；用法写在文件头注释里。

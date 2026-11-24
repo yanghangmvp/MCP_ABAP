@@ -57,9 +57,9 @@ ABAP     重定向回 redirect-url?reentrance-ticket=<票据>              ← �
 早期每次过期都让人开浏览器点登录，被明确否掉。现在一条命令：
 
 ```bash
-scripts/s4-session.sh          # client 080，先检查、无效才续期
-scripts/s4-session.sh 100      # client 100
-scripts/s4-session.sh 080 --force
+mcp/scripts/s4-session.sh          # client 080，先检查、无效才续期
+mcp/scripts/s4-session.sh 100      # client 100
+mcp/scripts/s4-session.sh 080 --force
 ```
 
 退出码 0 = 会话可用；1 = 续期失败（详情 `/tmp/s4-session-refresh.log`）。实测有登录态时 **2.8 秒**跑完。
@@ -102,7 +102,7 @@ scripts/s4-session.sh 080 --force
 | 项 | 规则 |
 |---|---|
 | 公有云脚本默认路径 | `${S4_ENV_DIR:-<S4_ROOT>/env/s4cloud}`；`s4-session.sh`、`s4cloud-sso-auto.js`、`push_class.py` 一致 |
-| OP 脚本默认路径 | `SAP_ENV_FILE`（默认 `<MCP_ROOT>/env/onprem/dev.env`，本仓库安装包内为 `portable/env/`） |
+| OP 脚本默认路径 | `SAP_ENV_FILE`（默认 `<MCP_ROOT>/env/onprem/dev.env`，本仓库安装包内为 `mcp/portable/env/`） |
 | 入库 | `env/` 整个目录不入库，只放 `.example`；OP 与公有云的模板也分开放 |
 | 不该做的事 | 不要把公有云会话文件放进 OP 配置目录，也不要让两套共用同一个 `*.env` |
 
@@ -382,10 +382,10 @@ DDIC 源文件格式约束：
 
 | 脚本 | 作用 | 入仓位置 |
 |---|---|---|
-| `s4-session.sh` | 会话检查 + 自动续期，退出码即状态 | `scripts/s4cloud/` |
-| `s4cloud-sso-auto.js` | Playwright 持久化 profile 免人工登录，截获 reentrance ticket 换会话 | `scripts/s4cloud/` |
-| `push_class.py` | 类/结构/表类型/数据元素：`LOCK → PUT → 检查 → 激活 → UNLOCK` 一条命令，支持 `--corr`、`--kind`、`--create` | `scripts/s4cloud/` |
-| `push_ddic.py` | 批量建 DDIC 结构 / 表类型（blueSource + builtInType 细节已封装） | `scripts/s4cloud/` |
+| `s4-session.sh` | 会话检查 + 自动续期，退出码即状态 | `mcp/scripts/s4cloud/` |
+| `s4cloud-sso-auto.js` | Playwright 持久化 profile 免人工登录，截获 reentrance ticket 换会话 | `mcp/scripts/s4cloud/` |
+| `push_class.py` | 类/结构/表类型/数据元素：`LOCK → PUT → 检查 → 激活 → UNLOCK` 一条命令，支持 `--corr`、`--kind`、`--create` | `mcp/scripts/s4cloud/` |
+| `push_ddic.py` | 批量建 DDIC 结构 / 表类型（blueSource + builtInType 细节已封装） | `mcp/scripts/s4cloud/` |
 | `s4cloud-adt-proxy.js` / `s4-inject-proxy.js` | 会话注入代理（供 MCP 用，`@mcp-abap-adt/core` 只实现 basic/jwt）。**现已弃用**：直接读会话文件打 `-api` 域名更简单，也免了「刷新会话必须重启代理」 | 未入仓（保留说明） |
 | `adt-push.js` / `adt-push-h2.js` / `adt-activate.js` / `adt-check.js` / `adt-diag.js` / `adt-h2-read.js` / `sso-browser.js` / `s4cloud-write-class.js` | 早期 HTTP/2 直连实验链：推源码、激活、语法检查、通道诊断、免密取票、带锁重试 | 未入仓（被 `push_class.py` 取代） |
 | `s4-preview.js` | 本地预览：静态文件 + `/sap` 会话注入转发同端口 | 未入仓（前端侧工具） |

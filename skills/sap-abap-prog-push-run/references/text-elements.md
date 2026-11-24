@@ -10,10 +10,10 @@
 - 写变量 `TITLE gv_title_b1` 报的是 EU 消息 **`The name of the comment can be up to eight characters long.`**（文案极具误导性，行号指向 TITLE 后面的操作数）。`act_dump_prog.js` 会用 `href="...#start=行,列"` 给出精确坐标，**别靠消息文案猜**。
 - 正确写法：`WITH FRAME TITLE text-001.`，且**必须先推文本元素再激活源码**（激活时语法检查会校验符号存在）。
 
-推送文本元素（`scripts/push_textelements.js`，JSON 见 `scripts/textelements/<PROG>.json`）：
+推送文本元素（`mcp/scripts/push_textelements.js`，JSON 见 `mcp/scripts/textelements/<PROG>.json`）：
 
 ```bash
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env CORR_NR=DEVK900006 TE_FILE=$PWD/scripts/textelements/ZFIR005.json node scripts/push_textelements.js
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env CORR_NR=DEVK900006 TE_FILE=$PWD/scripts/textelements/ZFIR005.json node mcp/scripts/push_textelements.js
 ```
 
 **★ 增删符号的顺序不一样，别背成一条口诀**
@@ -26,7 +26,7 @@ SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env CORR_NR=DEVK900006 TE_FILE=$PWD/sc
   实测：148 个符号回读 443 行、157 个回读 470 行（每符号 `@MaxLength` + `KEY=TEXT` + 空行 = 3 行）；
   `selections` 8 条 = 15 行、9 条 = 17 行。
   **但 `push_textelements.js` 的回读只打印前几行预览 + 总行数** —— 要确认**某一个符号**是否真没了，行数不够、
-  得拉全文：`node scripts/read_textelements.js <PROG> symbols | grep -E "^T6[0-9]="`。
+  得拉全文：`node mcp/scripts/read_textelements.js <PROG> symbols | grep -E "^T6[0-9]="`。
   （只读脚本，已进本仓库；要点：primer GET 用 `Accept: '*/*'`，后续请求必须带 `x-sap-adt-sessiontype: stateful`。）
 - 清理时顺手做一次**一致性比对**（比人眼可靠）：源码里所有 `text-xxx` 引用集合 vs JSON 配置集合，
   双向差集都应为空。`SELECTION-SCREEN` 块里只剩一个元素时**整块删掉**（保留空块会留一个空白框）。
@@ -150,9 +150,9 @@ ENDFORM.
 **对策（新增消息一律照做）**：
 ```bash
 # 1) AddMessage 写入主语言（ZH）
-node scripts/call-adt-tool.js AddMessage @args.json
+node mcp/scripts/call-adt-tool.js AddMessage @args.json
 # 2) UpdateMessage 带 language 补 EN 条目，否则 300 无头/EN 登录下显示占位串
-node scripts/call-adt-tool.js UpdateMessage \
+node mcp/scripts/call-adt-tool.js UpdateMessage \
   '{"message_class_name":"ZFI_MSG","msgno":"017","text":"...","language":"EN","transport_request":"DEVK900006"}'
 ```
 - 本项目的既有惯例就是**双语言**（`ZFI_MSG` 001–007 的 `'1'` 和 `'E'` 都是同一段中文），

@@ -8,10 +8,10 @@
 
 ```bash
 # 1) 取当前 DDL 备份（结构变更前必做）
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js GetStructure '{"structure_name":"ZSFII003_H"}'
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js GetStructure '{"structure_name":"ZSFII003_H"}'
 # 2) 用脚本删掉目标字段行，产出新 DDL，封装参数文件
 # 3) 提交（activate=true 一步到位）
-SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node scripts/call-adt-tool.js UpdateStructure "$(cat /tmp/xxx_update.json)"
+SAP_ENV_FILE=$PWD/portable/env/onprem/dev.env node mcp/scripts/call-adt-tool.js UpdateStructure "$(cat /tmp/xxx_update.json)"
 #    参数：{structure_name, ddl_code, transport_request, activate}
 ```
 
@@ -70,5 +70,5 @@ define structure zbpm_isp014_item_s {
 3. **函数组 include 的残留 FORM** —— 这次的真凶：`LZFG_BPM002F01` 里有 4 处
    `is_head-partner` 活引用，来自两个从别的模块（SD `ZBPM_ISP007`）复制过来的 FORM，
    **在本函数组内没有任何调用方，却参与编译**。改法：注释停用（或删 include），
-   推送工具 `scripts/push_include_source.js`（LOCK → PUT → UNLOCK → 激活）。
+   推送工具 `mcp/scripts/push_include_source.js`（LOCK → PUT → UNLOCK → 激活）。
    函数组 include 是**跨集团**的仓库对象，一个集团改了两端都变。

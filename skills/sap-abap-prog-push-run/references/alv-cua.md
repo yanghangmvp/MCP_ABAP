@@ -31,7 +31,7 @@
 
 **不要查 `D020S`** —— 那是 dynpro 屏幕头表，`TYPE='S'` 是普通屏幕（样本 `dnum/fnum = 1000`），**GUI 状态根本不在那里**。我曾据此误判"用户没建状态"，被实测打脸。
 
-正确做法：写个 `$TMP` 诊断程序调官方接口，ADT 跑一次即可（范式 `scripts/ZZTEST_CUA.abap`）：
+正确做法：写个 `$TMP` 诊断程序调官方接口，ADT 跑一次即可（范式 `mcp/scripts/ZZTEST_CUA.abap`）：
 
 ```abap
 DATA: lt_sta TYPE TABLE OF rsmpe_stat,
@@ -139,9 +139,9 @@ ENDFORM.
 
 **结论：GUI 状态的功能码可以用 SE41 的宿主 API 自动写，不必人工。** 与「ADT 无 TCODE 资源 → 写 `$TMP` 报表调 `RPY_TRANSACTION_INSERT`」同构。
 
-**标准入口（推荐）：`node scripts/gen_cua.js`** —— 配置驱动，一条命令跑完
+**标准入口（推荐）：`node mcp/scripts/gen_cua.js`** —— 配置驱动，一条命令跑完
 「读配置 → 注入模板 → 推送 → 运行 → 回读 + `RS_CUA_GET_FUNCTIONS` 双复核」。
-每个程序一份 `scripts/cua/config/<PROG>.json` 定义按钮（功能码/文字/图标/信息文本），
+每个程序一份 `mcp/scripts/cua/config/<PROG>.json` 定义按钮（功能码/文字/图标/信息文本），
 **`pfno` / `but_no` 不用配**，ABAP 侧自动挑空闲号、重跑沿用旧号（幂等）。
 `gen_cua.js` 任一校验不过就非零退出，不会静默通过。
 
@@ -213,12 +213,12 @@ FORM frm_user_command USING pv_ucomm LIKE sy-ucomm
   CALL METHOD gr_grid->check_changed_data.   " ← 少了这行，勾选全部丢失
   CASE pv_ucomm. ...
 ```
-- 改 OO ALV 前先读源码：**声明用 `CLASD`、实现用 `CLASI`**（`node scripts/get_source.js CLASD|CLASI CL_GUI_ALV_GRID --out=/tmp/x`）。**核查"某方法/事件是否被调用"必须读 `CLASI`** —— `CLASD` 只有 METHOD 声明，在定义文件里 grep 调用点必然得到「0 处」的**假结论**。本项目据此复核 `_raise_evt_toolbar`：实现文件 16608 行里只有第 16529 行的 `method _raise_evt_toolbar.` 定义、全文无调用点（结论成立，但方法要用对）。**别凭记忆写 OO ALV API。**
+- 改 OO ALV 前先读源码：**声明用 `CLASD`、实现用 `CLASI`**（`node mcp/scripts/get_source.js CLASD|CLASI CL_GUI_ALV_GRID --out=/tmp/x`）。**核查"某方法/事件是否被调用"必须读 `CLASI`** —— `CLASD` 只有 METHOD 声明，在定义文件里 grep 调用点必然得到「0 处」的**假结论**。本项目据此复核 `_raise_evt_toolbar`：实现文件 16608 行里只有第 16529 行的 `method _raise_evt_toolbar.` 定义、全文无调用点（结论成立，但方法要用对）。**别凭记忆写 OO ALV API。**
 - **想在 ADT 里"跑一次看 GUI 效果"做不到**：`REUSE_ALV_GRID_DISPLAY_LVC` 必然 `CALL SCREEN 500`，ADT 驱动不了 dynpro。**功能码是否登记成功**可以自动验证（`RS_CUA_GET_FUNCTIONS`，见 7.5）；但**按钮实际长什么样、排在哪**只能请用户在 GUI 里目视确认。
 
 ### 7.6 ★ 标准弹框 / 弹窗表格：实测可用的 FM 与「反直觉」返回语义
 
-2026-09-17 做 ZFID001A 的 8 个按钮逻辑时实测。**先读 FM 源码再写调用**（`node scripts/get_source.js FM <名> <函数池> --out=/tmp/x`，
+2026-09-17 做 ZFID001A 的 8 个按钮逻辑时实测。**先读 FM 源码再写调用**（`node mcp/scripts/get_source.js FM <名> <函数池> --out=/tmp/x`，
 函数池用 `SELECT funcname, pname FROM tfdir WHERE funcname = '...'` 查），别凭记忆：
 
 | 需求 | FM（函数池） | 关键参数 |
