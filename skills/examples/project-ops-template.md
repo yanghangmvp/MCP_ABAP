@@ -442,7 +442,6 @@ OBJ=ZXXX OBJ_TYPE=PROG/P OBJ_URI=/sap/bc/adt/... node mcp/scripts/_act_dbg.js  #
 | `sap-ddic-object-ops` | 域/数据元素/表/结构的建与改、MASTERLANG、代理与假锁 |
 | `sap-json-interface-mapping` | `name_mappings`、大小写、压缩丢空值、三形态探针 |
 | `sap-tcode-cua-setup` | 建事务码、`gen_cua.js` 批量登记 GUI 状态 |
-| `sap-dump-to-excel-cell` | 从 short dump 反查 Excel 出错单元格 |
-| `sap-export-column-mapping` | 自建导出表头 ↔ 源码字段映射 |
+| `sap-excel-io-ops` | Excel 进出两向：上传 dump 定位、导出列映射 |
 
 ---

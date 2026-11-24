@@ -154,8 +154,7 @@ cp -r skills/sap-* ~/.workbuddy/skills/     # 装进 WorkBuddy
 | `sap-ddic-object-ops` | 域 / 数据元素 / 表 / 结构 / 表类型的建与改 |
 | `sap-json-interface-mapping` | 接口报文键名命中契约、`compress` 丢空值、三形态探针 |
 | `sap-tcode-cua-setup` | 报表程序的外围对象：批量建事务码（`RPY_TRANSACTION_INSERT`）+ 批量登记 GUI 状态功能码（`gen_cua.js`），两者都绕开 SE93/SE41 人工操作 |
-| `sap-dump-to-excel-cell` | 从 short dump 反查 Excel 出错单元格 |
-| `sap-export-column-mapping` | 导出列 ↔ 源码字段映射（数据对撞，不按标签猜） |
+| `sap-excel-io-ops` | Excel 两个方向：**进**（上传 dump 反查到具体单元格，含 TAB 拆列坑）、**出**（导出列 ↔ 源码字段映射，数据对撞不按标签猜） |
 | `sap-s4hana-cloud-adt-connect` | ADT 接 S/4HANA Cloud 公有云：SAML/IAS 认证链路、会话无人值守续期、写对象的锁与 406/EU510 排错、ABAP Cloud 语言版本禁用清单 |
 
 技能原文写于真实客户项目，发布版已做**客户名 / 内网地址 / 账号 / 传输号 / 人名 / 本地路径**的泛化替换，技术判断与结构未改。对照表见 [skills/README.md](skills/README.md)。

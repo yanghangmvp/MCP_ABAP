@@ -276,6 +276,6 @@ agent_created: true
 | `sap-ddic-object-ops` | 域/数据元素/表/结构的建与改操作步骤 |
 | `sap-json-interface-mapping` | `name_mappings` 细节、三形态探针 |
 | `sap-tcode-cua-setup` | 建事务码、GUI 状态批量登记（两者同构：`$TMP` 报表调宿主 API） |
-| `sap-dump-to-excel-cell` | 从短转储反查 Excel 出错单元格 |
+| `sap-excel-io-ops` | Excel 进出两向：上传 dump 定位出错单元格、导出列映射判定 |
 
 > 项目侧约定（强制 ZH、瘦函数体+FORM、命名规范、交付四步）不在本技能，见你自己项目的作业总纲（写法参照仓库 `skills/examples/project-ops-template.md`）。

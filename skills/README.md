@@ -18,11 +18,10 @@ cp -r skills/sap-* ~/.workbuddy/skills/
 | [sap-abap-pitfalls](sap-abap-pitfalls/SKILL.md) | ★ **踩坑库**。约 120 条「现象 → 根因 → 解法」+ 症状速查表 + 五阶段开工 checklist | 282 行 + 569 行 |
 | [sap-abap-prog-push-run](sap-abap-prog-push-run/SKILL.md) | 报表推送 / 激活 / 无头运行 / 测试报告。主册只留主干，专题分七册：传输请求与 FM、文本元素、ALV 按钮与 CUA、500 定位、探针纪律、语法/激活报错、生产订单状态 | 162 行 + 7 册 1089 行 |
 | [sap-ddic-object-ops](sap-ddic-object-ops/SKILL.md) | 域 / 数据元素 / 表 / 结构 / 表类型的建与改；主册给铁律、动作序列、卡住速查、建对象脚本的四种范式，另四册：建表 / 字段建模 / 结构改造 / 删除与 E071 | 191 行 + 4 册 432 行 |
-| [sap-export-column-mapping](sap-export-column-mapping/SKILL.md) | 导出 Excel 列 ↔ 源码字段的映射判定（「比值对撞 + 总量二次确认」四步法）；主册是四步法与踩坑案例，另四册是 FAGLFLEXT 复现 → 恒等式定位 → ACDOCA 核对 → 导出指引的连续取证链 | 156 行 + 4 册 574 行 |
 | [sap-tcode-cua-setup](sap-tcode-cua-setup/SKILL.md) | **报表程序的外围对象**：事务码（`RPY_TRANSACTION_INSERT`，`transaction_type` 必须用 `ststc_c_type_report`）+ GUI 状态功能码（`gen_cua.js` 配置驱动，`pfno` 只能 01~48）；两者同构 —— ADT 无资源就写 `$TMP` 报表调宿主 API | 494 行 |
 | [sap-s4hana-cloud-adt-connect](sap-s4hana-cloud-adt-connect/SKILL.md) | 接 S/4HANA Cloud 公有云：SSO→reentrance ticket→会话；会话无人值守续期；写对象的锁/406/EU510 排错；ABAP Cloud 语言版本禁用清单 | 425 行 |
 | [sap-json-interface-mapping](sap-json-interface-mapping/SKILL.md) | 接口 JSON 键名命中契约：`name_mappings` 大小写、`compress` 丢空值、三形态探针 | 174 行 |
-| [sap-dump-to-excel-cell](sap-dump-to-excel-cell/SKILL.md) | 从 short dump 反查「上传 Excel 哪一行哪一列出错」，给出可操作的 Excel 行列坐标 | 144 行 |
+| [sap-excel-io-ops](sap-excel-io-ops/SKILL.md) | **Excel 两个方向**：进（ALSM 上传 dump → 复现读取顺序反查到具体单元格，含 TAB 拆列致列号右移）+ 出（导出列 ↔ 源码字段映射，「比值对撞 + 总量二次确认」四步法）；另四册是 FAGLFLEXT 复现 → 恒等式定位 → ACDOCA 核对 → 导出指引的连续取证链 | 306 行 + 4 册 566 行 |
 
 ## 结构：BAPI 为什么是「索引 + 一文件一册」
 
