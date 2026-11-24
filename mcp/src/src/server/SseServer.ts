@@ -1,0 +1,414 @@
+import type { Server as HttpServer } from 'node:http';
+import type { Server as HttpsServer } from 'node:https';
+import type { Logger } from '@mcp-abap-adt/logger';
+import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse.js';
+import express from 'express';
+import type { AuthBrokerFactory } from '../lib/auth/index.js';
+import type { TlsConfig } from '../lib/config/IServerConfig.js';
+import { noopLogger } from '../lib/handlerLogger.js';
+import type { IHandlersRegistry } from '../lib/handlers/interfaces.js';
+import { BaseMcpServer } from './BaseMcpServer.js';
+import type {
+  IHttpApplication,
+  RouteRegistrationOptions,
+} from './IHttpApplication.js';
+import { createServerListener, getProtocol } from './tlsUtils.js';
+
+const DEFAULT_VERSION = process.env.npm_package_version ?? '1.0.0';
+
+export interface SseServerOptions {
+  /**
+   * Host to bind to (only used when no external app is provided)
+   * @default "127.0.0.1"
+   */
+  host?: string;
+  /**
+   * Port to listen on (only used when no external app is provided)
+   * @default 3001
+   */
+  port?: number;
+  /**
+   * Path for SSE GET endpoint
+   * @default "/sse"
+   */
+  ssePath?: string;
+  /**
+   * Path for POST messages endpoint
+   * @default "/messages"
+   */
+  postPath?: string;
+  /**
+   * Default SAP destination to use if not specified in headers
+   */
+  defaultDestination?: string;
+  /**
+   * Logger instance
+   */
+  logger?: Logger;
+  /**
+   * Server version
+   */
+  version?: string;
+  /**
+   * External HTTP application to register routes on
+   * When provided, start() will only register routes without creating a server
+   * This enables integration with existing Express/CDS/CAP servers
+   */
+  app?: IHttpApplication;
+  /**
+   * TLS configuration for HTTPS support
+   */
+  tls?: TlsConfig;
+  /**
+   * Allow x-mcp-destination header to override default destination
+   * @default false
+   */
+  allowDestinationHeader?: boolean;
+  /** Accept x-sap-* direct-connection headers. Default true (back-compat). */
+  allowDirectSapHeaders?: boolean;
+}
+
+type SessionEntry = {
+  server: BaseMcpServer;
+  transport: SSEServerTransport;
+};
+
+/**
+ * Minimal SSE server: creates a new BaseMcpServer per GET connection, routes POST by sessionId.
+ *
+ * Supports two modes:
+ * 1. Standalone mode: Creates its own Express server (when no app option provided)
+ * 2. Embedded mode: Registers routes on external app (when app option provided)
+ */
+export class SseServer {
+  private readonly host: string;
+  private readonly port: number;
+  private readonly ssePath: string;
+  private readonly postPath: string;
+  private readonly defaultDestination?: string;
+  private readonly sessions = new Map<string, SessionEntry>();
+  private readonly logger: Logger;
+  private readonly version: string;
+  private readonly externalApp?: IHttpApplication;
+  private standaloneServer?: HttpServer | HttpsServer;
+  private readonly tls?: TlsConfig;
+  private readonly allowDestinationHeader: boolean;
+  private readonly allowDirectSapHeaders: boolean;
+
+  constructor(
+    private readonly handlersRegistry: IHandlersRegistry,
+    private readonly authBrokerFactory: AuthBrokerFactory,
+    opts?: SseServerOptions,
+  ) {
+    this.host = opts?.host ?? '127.0.0.1';
+    this.port = opts?.port ?? 3001;
+    this.ssePath = opts?.ssePath ?? '/sse';
+    this.postPath = opts?.postPath ?? '/messages';
+    this.defaultDestination = opts?.defaultDestination;
+    this.logger = opts?.logger ?? noopLogger;
+    this.version = opts?.version ?? DEFAULT_VERSION;
+    this.externalApp = opts?.app;
+    this.tls = opts?.tls;
+    this.allowDestinationHeader = opts?.allowDestinationHeader ?? false;
+    this.allowDirectSapHeaders = opts?.allowDirectSapHeaders ?? true;
+  }
+
+  /**
+   * Register routes on an external HTTP application
+   * Use this when integrating with existing Express/CDS/CAP server
+   *
+   * @param app - External HTTP application (Express, CDS, etc.)
+   * @param options - Route registration options
+   */
+  registerRoutes(
+    app: IHttpApplication,
+    options?: RouteRegistrationOptions,
+  ): void {
+    // Honor addJsonMiddleware so an external app without a JSON body parser can
+    // opt in (else req.body is undefined). Standalone start() already mounts
+    // express.json and passes no options, so this never double-mounts there.
+    if (options?.addJsonMiddleware && typeof app.use === 'function') {
+      app.use(
+        express.json({
+          limit:
+            process.env.MCP_SSE_BODY_LIMIT ||
+            process.env.MCP_HTTP_BODY_LIMIT ||
+            '10mb',
+        }),
+      );
+    }
+
+    // Health check endpoint — lightweight, no MCP protocol logic
+    app.get('/mcp/health', ((_req: any, res: any) => {
+      res.json({
+        status: 'ok',
+        uptime: Math.floor(process.uptime()),
+        version: this.version,
+        transport: 'sse',
+        activeSessions: this.sessions.size,
+      });
+    }) as any);
+
+    app.get(this.ssePath, (async (req: any, res: any) => {
+      await this.handleGet(req, res);
+    }) as any);
+
+    app.post(this.postPath, (async (req: any, res: any) => {
+      const url = new URL(req.originalUrl, `http://${req.headers.host}`);
+      await this.handlePost(req, res, url);
+    }) as any);
+
+    console.error(`[SseServer] Routes registered on external app`);
+    console.error(`[SseServer] SSE endpoint: ${this.ssePath}`);
+    console.error(`[SseServer] POST endpoint: ${this.postPath}`);
+    if (this.defaultDestination) {
+      console.error(
+        `[SseServer] Default destination: ${this.defaultDestination}`,
+      );
+    }
+  }
+
+  /**
+   * Get the configured SSE endpoint path
+   */
+  getSsePath(): string {
+    return this.ssePath;
+  }
+
+  /**
+   * Get the configured POST endpoint path
+   */
+  getPostPath(): string {
+    return this.postPath;
+  }
+
+  /**
+   * Start the server
+   *
+   * In standalone mode (no external app): Creates Express server and starts listening
+   * In embedded mode (external app provided): Only registers routes on external app
+   */
+  async start(): Promise<void> {
+    // If external app was provided in constructor, register routes on it
+    if (this.externalApp) {
+      this.registerRoutes(this.externalApp);
+      return;
+    }
+
+    // Standalone mode: create own Express server
+    const app = express();
+    // ABAP class/program/DDL source updates easily exceed express's 100kb default.
+    // MCP_SSE_BODY_LIMIT overrides for SSE; else the shared MCP_HTTP_BODY_LIMIT.
+    app.use(
+      express.json({
+        limit:
+          process.env.MCP_SSE_BODY_LIMIT ||
+          process.env.MCP_HTTP_BODY_LIMIT ||
+          '10mb',
+      }),
+    );
+
+    this.registerRoutes(app as unknown as IHttpApplication);
+
+    if ((this.host === '0.0.0.0' || this.host === '::') && !this.tls) {
+      console.error(
+        `[SseServer] SECURITY WARNING: binding to ${this.host} without TLS. ` +
+          'SAP credentials sent via x-sap-* headers will travel in cleartext. ' +
+          'Provide --tls-cert/--tls-key, put a TLS gateway in front, or bind ' +
+          'to 127.0.0.1.',
+      );
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      const protocol = getProtocol(this.tls);
+      const server = createServerListener(app as any, this.tls);
+      this.standaloneServer = server;
+
+      server.listen(this.port, this.host);
+      server.once('listening', () => {
+        console.error(
+          `[SseServer] Server started on ${this.host}:${this.port}`,
+        );
+        console.error(
+          `[SseServer] SSE endpoint: ${protocol}://${this.host}:${this.port}${this.ssePath}`,
+        );
+        console.error(
+          `[SseServer] POST endpoint: ${protocol}://${this.host}:${this.port}${this.postPath}`,
+        );
+        resolve();
+      });
+      server.once('error', reject);
+    });
+  }
+
+  private async handleGet(req: any, res: any): Promise<void> {
+    let destination: string | undefined;
+    let broker: any;
+
+    // Priority 1: Check x-mcp-destination header (only when --allow-destination-header)
+    const destinationHeader = this.allowDestinationHeader
+      ? ((req.headers['x-mcp-destination'] as string | undefined) ??
+        (req.headers['X-MCP-Destination'] as string | undefined))
+      : undefined;
+
+    if (destinationHeader) {
+      destination = destinationHeader;
+      broker = await this.authBrokerFactory.getOrCreateAuthBroker(destination);
+    }
+    // Priority 2: Check SAP connection headers (x-sap-url + auth params)
+    // Headers passed directly to handlers, no broker needed. Gated by
+    // allowDirectSapHeaders; when disabled, fall through to default destination.
+    else if (
+      this.allowDirectSapHeaders &&
+      this.hasSapConnectionHeaders(req.headers)
+    ) {
+      // No destination, no broker - handlers will use headers directly
+      destination = undefined;
+      broker = undefined;
+    }
+    // Priority 3: Use default destination
+    else if (this.defaultDestination) {
+      destination = this.defaultDestination;
+      broker = await this.authBrokerFactory.getOrCreateAuthBroker(destination);
+    }
+    // Priority 4: No auth params at all -> reject request
+    else {
+      res
+        .status(400)
+        .send(
+          'Missing SAP connection context. Provide x-mcp-destination header, configure default destination (--mcp/--env-path), or pass x-sap-* headers.',
+        );
+      return;
+    }
+
+    this.logger.debug(`SSE GET: destination=${destination ?? 'none'}`);
+
+    class SessionServer extends BaseMcpServer {
+      constructor(
+        private readonly registry: IHandlersRegistry,
+        readonly loggerImpl: Logger,
+        readonly ver: string,
+      ) {
+        super({ name: 'mcp-abap-adt-sse', version: ver, logger: loggerImpl });
+      }
+      async init(dest: string | undefined, b: any, hdrs?: any) {
+        if (dest && b) {
+          await this.setConnectionContext(dest, b);
+        } else if (hdrs) {
+          this.setConnectionContextFromHeaders(hdrs);
+        }
+        this.registerHandlers(this.registry);
+      }
+    }
+
+    const server = new SessionServer(
+      this.handlersRegistry,
+      this.logger,
+      this.version,
+    );
+    await server.init(
+      destination,
+      broker,
+      this.allowDirectSapHeaders && this.hasSapConnectionHeaders(req.headers)
+        ? req.headers
+        : undefined,
+    );
+
+    const transport = new SSEServerTransport(this.postPath, res);
+    const sessionId = transport.sessionId;
+
+    console.error(
+      `[SSE GET] Created session ${sessionId} for destination ${destination}`,
+    );
+    this.sessions.set(sessionId, { server, transport });
+    console.error(
+      `[SSE GET] Session stored, total sessions: ${this.sessions.size}`,
+    );
+
+    // Connect transport to server BEFORE registering close handler
+    // This ensures connection is established before any cleanup can happen
+    try {
+      await server.connect(transport);
+      this.logger.debug(`SSE GET: server connected for session ${sessionId}`);
+    } catch (error) {
+      this.logger.error(
+        `SSE GET: failed to connect for session ${sessionId}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      this.sessions.delete(sessionId);
+      if (!res.headersSent) {
+        res.writeHead(500).end('Internal Server Error');
+      }
+      return;
+    }
+
+    // Register cleanup handler AFTER successful connection
+    res.on('close', () => {
+      console.error(`[SSE CLOSE] Connection closed for session ${sessionId}`);
+      this.sessions.delete(sessionId);
+      void transport.close();
+      void server.close();
+    });
+  }
+
+  private async handlePost(req: any, res: any, url?: URL): Promise<void> {
+    const sessionId = (url?.searchParams.get('sessionId') ||
+      req.headers['x-session-id'] ||
+      '') as string;
+
+    const mcpMethod = req.body?.method as string | undefined;
+    const isPing = mcpMethod === 'ping';
+
+    if (!isPing) {
+      console.error(
+        `[SSE POST] sessionId=${sessionId}, activeSessions=${this.sessions.size}, keys=[${Array.from(this.sessions.keys()).join(', ')}]`,
+      );
+    }
+
+    const entry = this.sessions.get(sessionId);
+    if (!entry) {
+      console.error(
+        `[SSE POST] Invalid session ${sessionId} - session not found!`,
+      );
+      res.writeHead(400).end('Invalid session');
+      return;
+    }
+
+    // Pass pre-parsed body from express.json() middleware (like reference implementation)
+    // express.json() already read and parsed the body into req.body
+    if (!isPing) {
+      console.error(
+        `[SSE POST] Calling handlePostMessage with req.body for session ${sessionId}`,
+      );
+    }
+
+    try {
+      await entry.transport.handlePostMessage(req, res, req.body);
+      if (!isPing) {
+        console.error(
+          `[SSE POST] Successfully processed for session ${sessionId}`,
+        );
+      }
+    } catch (error) {
+      console.error(
+        `[SSE POST] FAILED for session ${sessionId}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      console.error(`[SSE POST] Error stack:`, error);
+      if (!res.headersSent) {
+        res.writeHead(500).end('Internal Server Error');
+      }
+    }
+  }
+
+  /**
+   * Check if request has SAP connection headers
+   */
+  private hasSapConnectionHeaders(headers: any): boolean {
+    const hasUrl = headers['x-sap-url'] || headers['X-SAP-URL'];
+    const hasJwtAuth = headers['x-sap-jwt-token'] || headers['X-SAP-JWT-Token'];
+    const hasBasicAuth =
+      (headers['x-sap-login'] || headers['X-SAP-Login']) &&
+      (headers['x-sap-password'] || headers['X-SAP-Password']);
+
+    return !!(hasUrl && (hasJwtAuth || hasBasicAuth));
+  }
+}
