@@ -39,8 +39,9 @@ cp -r skills/sap-* ~/.workbuddy/skills/
 新增一个 BAPI：
 
 ```bash
+# 示例：为物料移动 BAPI 建册，文件名取 bapi-goodsmvt-create.md
 cp skills/sap-abap-bapi-usage/references/_模板.md \
-   skills/sap-abap-bapi-usage/references/bapi-goodsmvt-create.md
+   skills/sap-abap-bapi-usage/references/bapi-<bapi名>.md
 # 填完，在 SKILL.md 的三张表里各加一行
 ```
 
@@ -96,9 +97,18 @@ cp skills/sap-abap-bapi-usage/references/_模板.md \
 | 内网地址 | `sapdev.example.com` |
 | 账号 | `devuser` |
 | 传输号 | `DEVK9xxxxx` |
-| 本地路径 | `~/ABAP-AI` |
+| 项目工作区路径 | `$PROJ` |
 | 人名 / 工号 | `张三` / `G000001` |
 
 对象名保留 `ZMY_*` / `ZBPM_*` 这类形式作为示例锚点——去掉后「参照实现」类引用会失去落点。
 
-生成脚本见仓库维护者本机 `/tmp/sanitize_skills.py`（含 frontmatter 修复与路径适配，重跑幂等）。
+### 占位符约定
+
+技能里的路径只有两种写法，看到就知道该换成什么：
+
+| 写法 | 含义 | 你该怎么做 |
+|---|---|---|
+| `$PROJ` | 你自己项目的作业工作区根目录 | 换成实际路径，例如 `~/my-abap-ws`。该目录下应有 `env/`（连接配置）与源码目录 |
+| `mcp/scripts/...`、`mcp/docs/...` | 本仓库内的相对路径 | 相对**仓库根**，clone 后直接可用，不用改 |
+
+约定来源一次，技能里不再重复解释。新增技能若出现别的前缀（`$SRC`、`$HOME/xxx`），视为缺陷，应改为上述两种之一。

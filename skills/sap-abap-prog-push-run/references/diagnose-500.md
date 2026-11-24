@@ -57,13 +57,13 @@ Error in ABAP statement while processing an internal table. (Message 20260920150
 **做法（推荐，一次搞定）**：`mcp/scripts/gen_e2e_harness.js` —— 把生产源码整份复制成 `$TMP` 新程序，**只做三处外科手术**：
 
 ```bash
-HARNESS_JSON=mcp/scripts/harness/ZFID003.json node mcp/scripts/gen_e2e_harness.js --push
+HARNESS_JSON=$PROJ/scripts/harness/ZFID003.json node mcp/scripts/gen_e2e_harness.js --push
 SAP_ENV_FILE=/tmp/sap300.env SAP_CLIENT_OVERRIDE=300 node mcp/scripts/adt.js run ZTEST_ZFID003_E2E
 ```
 
 1. 改 `REPORT` 程序名；2. 改选择屏幕默认值（默认工厂往往不是有测试数据的工厂）；3. 把最后那行
 `PERFORM frm_show_alv.` 换成自动追加的 `frm_e2e_dump`（用 `WRITE` 打印取数/汇总/字段目录/布局结果，并**反向再跑一次另一条视图分支**）。
-配置见 `mcp/scripts/harness/<PROG>.json`（`replace` 是字符串替换表，`dumpForm` 是追加的 FORM 源码）。
+配置见 `$PROJ/scripts/harness/<PROG>.json`（`replace` 是字符串替换表，`dumpForm` 是追加的 FORM 源码）。
 
 **结论判读**：`frm_e2e_dump` 能跑完 = `frm_init_period` → 取数 → 汇总 → `frm_build_fcat` → `frm_layout` **全程无转储**，
 即「500 是 ALV 限制」成立；若它自己 500，就是真缺陷，且已缩小到那条链路。
@@ -83,4 +83,4 @@ SAP_ENV_FILE=/tmp/sap300.env SAP_CLIENT_OVERRIDE=300 node mcp/scripts/adt.js run
   `lvc_t_fcat` 手写列名 + `cl_alv_table_create=>create_dynamic_table` 建表，
   再用 `ASSIGN COMPONENT` 按列名填值。列名必须与接口结构字段名一致
   （程序用 `MOVE-CORRESPONDING <fs_data> TO ls_item` 取值）。
-  实测 `ZFIB001`：`mcp/scripts/harness/ZFIB001.json` → `ZTEST_ZFIB001_E2E`。
+  实测 `ZFIB001`：`$PROJ/scripts/harness/ZFIB001.json` → `ZTEST_ZFIB001_E2E`。

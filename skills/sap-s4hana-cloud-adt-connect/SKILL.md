@@ -6,7 +6,7 @@ agent_created: true
 
 # S/4HANA Cloud Public Edition ↔ ADT / ADT-MCP 接入
 
-适用：`~/ABAP-AI`（ADT MCP = `@mcp-abap-adt/core` v7.x）。
+适用：`$PROJ`（ADT MCP = `@mcp-abap-adt/core` v7.x）。
 实例：`my000000.s4hana.sapcloud.cn`（中国区 Partner Demo TDD，SID `XFC`，client `080`）。
 
 ## 0. 结论先行（2026-09-30 实测跑通）
@@ -40,9 +40,9 @@ ABAP     重定向回 redirect-url?reentrance-ticket=<票据>              ← �
 **用户已经明确要求：会话过期不许再找人登录。**
 
 ```bash
-~/ABAP-AI/scripts/s4-session.sh          # client 080，先检查、无效才续期
-~/ABAP-AI/scripts/s4-session.sh 100      # client 100
-~/ABAP-AI/scripts/s4-session.sh 080 --force   # 强制换新会话
+mcp/scripts/s4cloud/s4-session.sh          # client 080，先检查、无效才续期
+mcp/scripts/s4cloud/s4-session.sh 100      # client 100
+mcp/scripts/s4cloud/s4-session.sh 080 --force   # 强制换新会话
 ```
 
 退出码 0 = 会话可用；1 = 续期失败（详情 `/tmp/s4-session-refresh.log`）。
@@ -96,7 +96,7 @@ IAS 侧登录态彻底过期（长期没用）时，脚本会在有头模式下�
 **先看这条，能省半天。**
 
 ```bash
-python3 ~/.workbuddy/skills/sap-s4hana-cloud-adt-connect/scripts/push_class.py \
+python3 ~/.workbuddy/mcp/scripts/s4cloud/push_class.py \
   --file ZZCL_IMP_PROCESS_MM001.abap \
   --class ZZCL_IMP_PROCESS_MM001 \
   --base https://my000000-api.s4hana.sapcloud.cn --client 080
@@ -270,14 +270,14 @@ Partner Demo / TDD 套餐（产品号 8012331）与客户侧 3SL 都是同构的
 [一次性准备]
   租户侧：开发者本人业务用户 → 基于 SAP_BR_DEVELOPER 生成的业务角色，access type 全 Unrestricted
           IAM App F6093_DEV_OBJ_TRAN 激活
-  本机：  mcp/scripts/s4cloud-sso.js       浏览器 SSO 换会话
-          mcp/scripts/s4cloud-adt-proxy.js 会话注入代理（9797）
+  本机：  mcp/scripts/s4cloud/s4cloud-sso-auto.js       浏览器 SSO 换会话
+          mcp/scripts/s4cloud/adt-proxy.js 会话注入代理（9797）
 
 [每天/会话过期后]
-  node mcp/scripts/s4cloud-sso.js
+  node mcp/scripts/s4cloud/s4cloud-sso-auto.js
     → 打印一条 URL，浏览器打开（建议无痕，用带开发权限的用户登录）
     → 脚本抓到票据后立刻建会话，写出 mcp/src/env/s4cloud/.s4cloud-session
-  node mcp/scripts/s4cloud-adt-proxy.js 9797 &        # 代理常驻，现读会话文件，刷新无需重启
+  node mcp/scripts/s4cloud/adt-proxy.js 9797 &        # 代理常驻，现读会话文件，刷新无需重启
 ```
 
 `mcp/src/env/s4cloud/s4cloud.env`（MCP 用的配置）：
@@ -397,7 +397,7 @@ POST /sap/bc/adt/deletion/check
 现成脚本（轮询抢锁，抢到就一次性写入 + 激活）：
 
 ```
-node mcp/scripts/s4cloud-write-class.js <类名> mcp/scripts/abap/<类名>.abap [--tries 20] [--interval 15]
+node mcp/scripts/s4cloud/write-class.js <类名> mcp/scripts/abap/<类名>.abap [--tries 20] [--interval 15]
 ```
 
 ### 附带发现

@@ -31,7 +31,7 @@
 
 **不要查 `D020S`** —— 那是 dynpro 屏幕头表，`TYPE='S'` 是普通屏幕（样本 `dnum/fnum = 1000`），**GUI 状态根本不在那里**。我曾据此误判"用户没建状态"，被实测打脸。
 
-正确做法：写个 `$TMP` 诊断程序调官方接口，ADT 跑一次即可（范式 `mcp/scripts/ZZTEST_CUA.abap`）：
+正确做法：写个 `$TMP` 诊断程序调官方接口，ADT 跑一次即可（范式 `$PROJ/scripts/ZZTEST_CUA.abap`）：
 
 ```abap
 DATA: lt_sta TYPE TABLE OF rsmpe_stat,

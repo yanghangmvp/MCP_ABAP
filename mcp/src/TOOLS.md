@@ -148,6 +148,7 @@
 - GetTableContents
 - GetTableIndexes
 - GetTableTechnicalSettings
+- GetTextElements
 - GetTransaction
 - GetTransport
 - GetTypeInfo
@@ -202,6 +203,7 @@
 - UpdateStructure
 - UpdateTable
 - UpdateTableIndex
+- UpdateTextElements
 - UpdateUnitTest
 - UpdateView
 - UpdateXslt

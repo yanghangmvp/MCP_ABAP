@@ -28,14 +28,34 @@ $S4_ROOT/env/onprem/dev.env                # Basic Auth 连接参数
 > 分开的理由很实际：公有云这套是"会话 Cookie + 浏览器登录态"，过期就重写；OP 那套是"账号密码 + 集团"，
 > 长期不变。混在一个目录里，清理会话文件时容易顺手删掉 OP 的 `dev.env`。
 
-## 四个脚本
+## 六个脚本
 
 | 脚本 | 职责 | 典型用法 |
 |---|---|---|
 | `s4-session.sh` | 检查会话；无效则调自动登录续期。退出码即状态 | `./s4-session.sh 080` / `./s4-session.sh 100 --force` |
 | `s4cloud-sso-auto.js` | Playwright 持久化 profile 免人工登录，截获 reentrance ticket，用 `MYSAPSSO2` 头打 `-api` 域名换会话 Cookie | 一般不直接调，由 `s4-session.sh` 拉起 |
+| `adt-proxy.js` | **会话注入代理**：MCP 只支持 basic/jwt，没有它就无法把会话 Cookie 交给 MCP | `S4_API_HOST=... node adt-proxy.js 9797 &` |
+| `write-class.js` | 推类源码并激活，**带锁轮询重试**（对象被 Eclipse 等锁着时等它释放） | `node write-class.js ZCL_X /tmp/X.abap --tries 20` |
 | `push_class.py` | 推类 / 结构 / 表类型 / 数据元素：`LOCK → PUT → 语法检查 → 激活 → UNLOCK`，一条命令 | 见下 |
 | `push_ddic.py` | 批量建 DDIC 结构 / 表类型（blueSource + `builtInType` 等 ADT 细节已封装） | 见下 |
+
+### adt-proxy.js —— 缺了它整套公开云通道不成立
+
+`@mcp-abap-adt/core` v7.0.3 的认证只实现 basic / jwt，拿不到"SAML→IAS→会话 Cookie"这条链。
+代理做两件事：**去掉 `Authorization` 头**（Bearer 会抢占会话，实测 401）、**注入并跟随会话 Cookie**。
+
+```bash
+# 1) 先拿到会话文件（首次会自动开浏览器登录一次）
+./s4-session.sh 080
+
+# 2) 起代理，MCP 侧指向它
+export S4_API_HOST=my000000-api.s4hana.sapcloud.cn
+node adt-proxy.js 9797 &
+# MCP 配置：SAP_URL=http://127.0.0.1:9797  SAP_AUTH_TYPE=basic（用户名密码随便填，会被丢弃）
+```
+
+关键实现细节（别改坏）：代理维护**进程内 cookie jar** 并跟随 `Set-Cookie` 演进。
+如果每次请求都用会话文件里的固定 Cookie 覆盖，SAP 会把每个请求当新会话 → LOCK 的 handle 在 PUT 时失效（423）或残留入队锁（EU510）。
 
 ### push_class.py
 
@@ -66,7 +86,7 @@ python3 push_ddic.py --type stru --name ZZS_MM008_IN --file ZZS_MM008_IN.ddl \
 
 | 变量 | 作用 |
 |---|---|
-| `S4_ROOT` | 工作根目录（含 `env/`、`mcp/scripts/`），默认 `~/ABAP-AI` |
+| `S4_ROOT` | 工作根目录（含 `env/`）。未设时脚本从自身位置向上找含 `env/` 的目录；找不到直接报错，不给猜的默认值 |
 | `S4_ENV_DIR` | 公有云配置目录，默认 `S4_ROOT/env/s4cloud` |
 | `S4_SESSION` | 直接指定会话文件，覆盖 `S4_ROOT/env/s4cloud/.s4cloud-session` |
 | `S4_DEV_API` / `S4_DEV_UI` | 开发 client 域名（默认占位 `my000000`） |

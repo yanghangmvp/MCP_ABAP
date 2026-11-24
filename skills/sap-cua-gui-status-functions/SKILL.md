@@ -6,7 +6,7 @@ agent_created: true
 
 # SAP GUI 状态（CUA）功能码：自动化登记
 
-适用项目：示例客户 SAP ERP（`~/ABAP-AI`，系统 DEV，ADT 通道）。
+适用项目：示例客户 SAP ERP（`$PROJ`，系统 DEV，ADT 通道）。
 
 ## 0. 一句话结论
 
@@ -19,9 +19,9 @@ agent_created: true
 | `mcp/scripts/gen_cua.js`                 | **唯一入口**：读配置 → 注入模板 → 推送 → 运行 → 校验。任一环节不过就 `exit 1`                                                                              |
 | `mcp/scripts/cua/ZCUA_APPLY.tpl.abap`    | ABAP 模板，含 `*{{TARGET}}` / `{{DO_WRITE}}` / `{{BASELINE}}` / `{{PFNO_START}}` / `{{PFNO_POOL}}` / `{{NO_PFK}}` 占位符 —— **要改逻辑改这个** |
 | `mcp/scripts/cua/config/<PROG>.json`     | 每个程序一份按钮定义                                                                                                                       |
-| `mcp/scripts/ZTEST_CUA_SLOT.abap`        | $TMP 只读探针：打 4 个付款平台程序的 `pfk` 已占槽位 + Z 功能码落点，改池子前后都用它核验                                                                           |
-| `mcp/scripts/ZTEST_CUA_STD.abap`         | $TMP 只读探针：扒标准程序（`SAPLSLVC_FULLSCREEN` 等）的 `but`/`pfk` 原样数据 —— 「哪种槽位号合法」的取证工具                                                     |
-| `mcp/scripts/cua/_build/ZCUA_APPLY.abap` | 注入后的生成物，不手改                                                                                                                      |
+| `$PROJ/scripts/ZTEST_CUA_SLOT.abap`        | $TMP 只读探针：打 4 个付款平台程序的 `pfk` 已占槽位 + Z 功能码落点，改池子前后都用它核验                                                                           |
+| `$PROJ/scripts/ZTEST_CUA_STD.abap`         | $TMP 只读探针：扒标准程序（`SAPLSLVC_FULLSCREEN` 等）的 `but`/`pfk` 原样数据 —— 「哪种槽位号合法」的取证工具                                                     |
+| `$PROJ/scripts/cua/_build/ZCUA_APPLY.abap` | 注入后的生成物，不手改                                                                                                                      |
 
 ```bash
 node mcp/scripts/gen_cua.js                   # 处理 config/ 下全部程序
@@ -141,10 +141,10 @@ SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/gen_cua.js        
 
 | 文件                                   | 作用                                                                          |
 | ------------------------------------ | --------------------------------------------------------------------------- |
-| `mcp/scripts/ZTEST_CUA_READ.abap`   | dump 某程序 CUA 全部表（`TAB\|字段=值` 格式，便于本地 diff）                                  |
-| `mcp/scripts/ZTEST_CUA_GEN.abap`    | 用 `RS_CUA_GET_FUNCTIONS` 批量列自定义功能码（程序清单写死在源码里）                              |
-| `mcp/scripts/ZTEST_CUA_EXPORT.abap` | 验传输归属：`RS_GET_KEY_FOR_CLM_TOOL_LOG` 取对象标识 + `RS_CUA_VERSION_EXPORT` 走传输导出入口 |
-| `mcp/scripts/ZTEST_CUA_WRITE.abap`  | 初版手写工具（`LT_TARGET` 写死在 ABAP 里，`C_DO_WRITE` 控开关）。仍可用，但新程序走 `gen_cua.js`      |
+| `$PROJ/scripts/ZTEST_CUA_READ.abap`   | dump 某程序 CUA 全部表（`TAB\|字段=值` 格式，便于本地 diff）                                  |
+| `$PROJ/scripts/ZTEST_CUA_GEN.abap`    | 用 `RS_CUA_GET_FUNCTIONS` 批量列自定义功能码（程序清单写死在源码里）                              |
+| `$PROJ/scripts/ZTEST_CUA_EXPORT.abap` | 验传输归属：`RS_GET_KEY_FOR_CLM_TOOL_LOG` 取对象标识 + `RS_CUA_VERSION_EXPORT` 走传输导出入口 |
+| `$PROJ/scripts/ZTEST_CUA_WRITE.abap`  | 初版手写工具（`LT_TARGET` 写死在 ABAP 里，`C_DO_WRITE` 控开关）。仍可用，但新程序走 `gen_cua.js`      |
 
 ```bash
 SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/adt.js run ZTEST_CUA_GEN
@@ -194,7 +194,7 @@ SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/adt.js run ZTEST_C
 | **49–70**  | **生成出来的 CUA 里没有这些槽 —— 填了必报「无效脚本标识」** | ❌ 禁用          |
 | 71 / 80–86 | 系统特殊号（`%SC`、`%SC+`、`&RNT`、`P--` 等）   | 占用            |
 
-**做法**：先 dump 一遍目标程序的 `pfk` 取差集（探针 `mcp/scripts/ZTEST_CUA_SLOT.abap` 直接打空位），  
+**做法**：先 dump 一遍目标程序的 `pfk` 取差集（探针 `$PROJ/scripts/ZTEST_CUA_SLOT.abap` 直接打空位），  
 再把空闲号按优先级写进 `pfnoPool`。本项目 ZFID001A~D 用的池子是 `13, 14, 16, 17, 20, 36, 38, 09`。
 
 ### 怎么挑图标（`icon_id` + `text_name` 必须成对）

@@ -57,9 +57,9 @@ ABAP     重定向回 redirect-url?reentrance-ticket=<票据>              ← �
 早期每次过期都让人开浏览器点登录，被明确否掉。现在一条命令：
 
 ```bash
-mcp/scripts/s4-session.sh          # client 080，先检查、无效才续期
-mcp/scripts/s4-session.sh 100      # client 100
-mcp/scripts/s4-session.sh 080 --force
+mcp/scripts/s4cloud/s4-session.sh          # client 080，先检查、无效才续期
+mcp/scripts/s4cloud/s4-session.sh 100      # client 100
+mcp/scripts/s4cloud/s4-session.sh 080 --force
 ```
 
 退出码 0 = 会话可用；1 = 续期失败（详情 `/tmp/s4-session-refresh.log`）。实测有登录态时 **2.8 秒**跑完。

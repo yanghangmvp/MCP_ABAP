@@ -6,7 +6,7 @@ agent_created: true
 
 # ABAP 接口 JSON 报文字段名与空值控制（/ui2/cl_json）
 
-适用项目：示例客户 SAP ERP（`~/ABAP-AI`，系统 DEV）。参照实现：`ZBPM_ISC012`（函数组 `ZFG_BPM012`）、探针 `mcp/scripts/ZTEST_ISC012_JSON.abap`。
+适用项目：示例客户 SAP ERP（`$PROJ`，系统 DEV）。参照实现：`ZBPM_ISC012`（函数组 `ZFG_BPM012`）、探针 `$PROJ/scripts/ZTEST_ISC012_JSON.abap`。
 
 ## 1. 结论先行：`pretty_name` 解决不了大小写，必须用 `name_mappings`
 
@@ -111,7 +111,7 @@ SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env node mcp/scripts/call-adt-tool.js U
 ## 6. 验证套路：`$TMP` 三形态探针（不要凭源码推断）
 
 `format_name` 是类 include 里的宏，ADT 读 `GetClass` 拿不到（`GetIncludesList` 也常回 "No includes found"）。
-**别在源码上考古，直接跑探针**。范式 `mcp/scripts/ZTEST_ISC012_JSON.abap`：
+**别在源码上考古，直接跑探针**。范式 `$PROJ/scripts/ZTEST_ISC012_JSON.abap`：
 
 1. **三形态对照**（同一份样例数据）：
    - `[1]` 无映射 + `compress='X'`（基线，证明"不改会错"）

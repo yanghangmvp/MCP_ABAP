@@ -23,14 +23,27 @@ node mcp/scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 | `SAP_CLIENT_OVERRIDE` | 临时改集团号。**写对象时不要带**，见 `mcp/docs/02` 铁律 |
 | `SAP_LANGUAGE_OVERRIDE` | 改会话语言，验证文本元素时必须 `zh` |
 
-## 收录的 17 个
+## 改变动前的第一步
+
+| 脚本 | 用途 |
+|---|---|
+| `prep_object.js` | **一次性预取**（只读）：源码 + 文本元素激活版 + TADIR + 请求归属 + 档案命中段 + 归档 diff，并行发出，一轮拿齐并直接给判据。替代原本 5~6 轮串行往返。产出落 `backup/prep_<名>_<时间戳>/` |
+| `get_source.js` | 只取源码：`PROG` / `INCL` / `FM` / `CLAS` / `TABL` / `STRU` / `DTEL` |
+
+```bash
+# 改任何既有对象之前先跑这个；工作区根由 ABAP_WS 指定，或自动向上找含 env/ 的目录
+ABAP_WS=$PROJ node mcp/scripts/prep_object.js PROG ZFIR_0237
+ABAP_WS=$PROJ node mcp/scripts/prep_object.js FM  ZCBS_ISC001 ZFG_CBS001   # 第三参数是函数组
+ABAP_WS=$PROJ node mcp/scripts/prep_object.js CLAS ZCL_IF_LOG --json
+```
+
+## 收录的作业脚本
 
 ### 取数与运行
 
 | 脚本 | 用途 |
 |---|---|
 | `adt.js` | 主力工具。`query` / `table` / `run` / `dumps` / `dump` 五个子命令 |
-| `get_source.js` | 读源码：`PROG` / `INCL` / `FM` / `CLAS` / `TABL` / `STRU` / `DTEL` |
 | `call-adt-tool.js` | 直接调单个 MCP 工具名，用来绕过 MCP 封装做底层验证 |
 
 ### 推送与激活
@@ -60,7 +73,7 @@ node mcp/scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 | 脚本 | 配置目录 | 说明 |
 |---|---|---|
 | `gen_cua.js` | `mcp/scripts/cua/config/<PROG>.json` + `mcp/scripts/cua/ZCUA_APPLY.tpl.abap` | GUI 状态功能码登记。配置驱动，`pfno` 自动挑号，重跑幂等。仓库给了一份 `ZMY_PROG.json` 作样例，照抄改按钮即可 |
-| `gen_e2e_harness.js` | `mcp/scripts/harness/<PROG>.json` | 把生产报表复制成 `$TMP` E2E 探针，切开「ALV 渲染限制」与「真实转储」。配置含 `src` / `out` / `replace` / `dumpForm` 四段 |
+| `gen_e2e_harness.js` | `$PROJ/scripts/harness/<PROG>.json` | 把生产报表复制成 `$TMP` E2E 探针，切开「ALV 渲染限制」与「真实转储」。配置含 `src` / `out` / `replace` / `dumpForm` 四段 |
 
 `gen_e2e_harness.js` 的配置没有通用样例可给（`dumpForm` 是按业务造的测试数据），结构看脚本头注释；`dumpForm` 的写法参照 [`skills/sap-abap-prog-push-run/references/probe-e2e.md`](../../skills/sap-abap-prog-push-run/references/probe-e2e.md) §8.0.1 的三段式探针范式。
 
@@ -81,8 +94,6 @@ node mcp/scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 | `gen_zfid001x.js` | 某程序族的源码+文本+配置生成器 | `gen_cua.js` |
 | `upd_zsfii006_out_v11.js` | 结构改字段的锚点替换范式 | `adt_ddic.js` |
 | `s4cloud-sso.js` | S/4 公有云 SSO 换会话（早期人工取票版） | 已被 `s4cloud/s4cloud-sso-auto.js` 取代 |
-| `s4cloud-adt-proxy.js` | 公有云会话注入代理（给 MCP 用） | 已弃用，改为直接读会话文件打 `-api` 域名 |
-| `s4cloud-write-class.js` | 公有云写类（含锁重试） | 已被 `s4cloud/push_class.py` 取代 |
 
 ## 公有云（S/4HANA Cloud）走另一个目录
 
@@ -94,6 +105,8 @@ node mcp/scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 |---|---|
 | `s4cloud/s4-session.sh` | 会话检查 + 无人值守自动续期 |
 | `s4cloud/s4cloud-sso-auto.js` | Playwright 持久化 profile 自动登录，截获票据换会话 |
+| `s4cloud/adt-proxy.js` | **会话注入代理（必需）**：MCP 只实现 basic/jwt，没有它无法用会话 Cookie。MCP 侧配 `SAP_URL=http://127.0.0.1:9797` + `SAP_USERNAME/PASSWORD=proxy` |
+| `s4cloud/write-class.js` | 推类并激活，带**锁轮询重试**（对象被其它 ADT 会话占着时）。与 `push_class.py` 互补，不能互相替代 |
 | `s4cloud/push_class.py` | 类 / 结构 / 表类型 / 数据元素全流程推送（`--kind`） |
 | `s4cloud/push_ddic.py` | 批量建 DDIC 结构 / 表类型 |
 

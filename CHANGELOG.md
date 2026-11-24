@@ -1,0 +1,68 @@
+# CHANGELOG
+
+按「问题 → 根因 → 改法 → 验证」记录。**不记录"改了哪些文件"，记录"为什么这么改"** —— 半年后需要的是后者。
+
+倒序，最新在上。
+
+---
+
+## 2026-11-24 · 收成单仓单一真源，作业脚本参数化
+
+**问题**
+仓库里有两份 MCP 的 dist：`mcp/portable/`（11-17 的手工快照）和 `~/mcp/mcp-abap-adt`（在用的开发版）。仓库那份少两个工具（`GetTextElements` / `UpdateTextElements`）、少写通道 CSRF 修复，工具数还写着 210。同时 16 个作业脚本默认读 `env/dev.env`，而 11-17 环境分家后实际路径是 `env/onprem/dev.env`。
+
+**根因**
+"优化"发生在开发目录，仓库靠人工同步。同步一次之后就没人记得，差距只会越拉越大。脚本里的 env 默认值写在分家之前，改目录时没跟着改。
+
+**改法**
+- 用 `git subtree` 的等价操作（`merge -s ours` + `read-tree --prefix`）把 fork 的 12 次提交并进来，成为 `mcp/src`；删除 `mcp/portable`
+- 51 处文档路径 `mcp/portable/` → `mcp/src/`；16 个脚本 `MCP_ROOT` 指向 `mcp/src`
+- 脚本默认 env 统一到 `env/onprem/`
+- 发布 zip 移出版本库（`*.zip` 进 `.gitignore`），改走 GitHub Release 附件
+- 运行链路（运行链路的软链）改指仓库 `mcp/src` —— 之后改 MCP 就天然改在仓库里
+
+**验证**
+- 用 `mcp/src` 重打发布包 10.7 MB / 9611 文件，`unzip -t` 无错，包内注册 345 个工具
+- markdown 相对链接 267 条，`mcp/`、`skills/` 侧失效 0
+- `adt.js query` 连 DEV 100 返回真实数据
+
+---
+
+## 2026-11-24 · 作业脚本去私有路径，缺的脚本补进仓库
+
+**问题**
+技能里教人跑的 `s4cloud-adt-proxy.js`、`s4cloud-write-class.js`、`prep_object.js` 在仓库里根本不存在；`~/<工作区>` 这类私有路径散在 10 个技能里；还有 14 处引用指向 `$TMP` 探针源码（按约定测完即删、从不入库）。新项目照着敲会直接找不到文件。
+
+**根因**
+技能写于真实项目，脱敏时只替换了客户名和域名，没处理"文件在不在仓库里"。另外上一轮批量把 `scripts/` 改成 `mcp/scripts/` 时，把**现场工作区**的 `scripts/` 也误改了，凭空造出一批指向仓库的假路径。
+
+**改法**
+- 技能里的路径统一两种写法：`$PROJ`（读者自己的工作区）、`mcp/scripts/...`（仓库内相对路径），`skills/README.md` 定义一次
+- `prep_object.js`（749 行，改对象前的一轮预取）、`adt-proxy.js`（会话注入代理）、`write-class.js`（带锁重试写类）纳入 `mcp/scripts/`，路径改自动探测（`ABAP_WS` / `S4_ROOT` / 向上找 `env/`）
+- 探针与 harness 配置的引用改回 `$PROJ/scripts/...`，不再声称仓库里有
+- 纠正一处**文档说谎**：`mcp/scripts/README.md` 原写 proxy "已弃用，改为直接读会话文件打 `-api` 域名"。实际现场 `.mcp.json` 的 `adt-cloud` 用的就是 `SAP_URL=http://127.0.0.1:9797` + `SAP_USERNAME=proxy` —— proxy 没弃用，是唯一生效路径
+
+**验证**
+- `prep_object.js` 真实环境跑通：1.5 秒取齐源码 / 文本元素 29+5 条 / 包 ZFICO / 8 个请求号 / 档案命中段，零错误
+- `adt-proxy.js` 三条分支对：缺域名报错、缺会话位置报错、正常起监听
+- 仓库路径引用缺失从 24 个降到 0
+
+---
+
+## 2026-11-24 · 加 sync-check：让"仓库落后于现场"变成可见的清单
+
+**问题**
+日常作业在现场工作区，仓库是沉淀版。哪次改完忘了同步、哪个通用脚本没入库，全靠人记。
+
+**根因**
+没有"两边差多少"的量化手段。
+
+**改法**
+新增 `mcp/scripts/sync-check.mjs`（只读）：
+- 作业脚本按**文件名**比对（现场是 `scripts/` + `scripts/work/` 嵌套，仓库是扁平化，按相对路径比会出一百多条噪声）
+- 每条差异标出**差异行比例**并降序 —— 比例小通常是脱敏改造，比例大要逐行核对是否逻辑分叉
+- 检查文档引用的文件是否存在、README 的工具数与 `TOOLS.md` 清单是否一致
+- 退出码只对"文档引用失效 / 清单不同步"报错。脚本差异不算错 —— 发布版与现场版本来就不逐字相同
+
+**验证**
+首次运行就抓到实际缺陷：`TOOLS.md` 列了 200 个工具、README 写 202（漏了 `GetTextElements` / `UpdateTextElements`），已补齐。

@@ -6,7 +6,7 @@ agent_created: true
 
 # ABAP 报表推送 / 运行 / 测试报告（ADT 通道）
 
-适用项目：示例客户 SAP ERP（`~/ABAP-AI`，系统 DEV）。
+适用项目：示例客户 SAP ERP（`$PROJ`，系统 DEV）。
 
 > 本技能负责**报表侧**：推送、激活、运行、诊断、测试报告。
 > **BAPI / 标准函数调用**（参数结构、静默失效、按域选型、语言、对账）见 `sap-abap-bapi-usage`；
@@ -130,7 +130,7 @@ SAP_ENV_FILE=$PWD/mcp/src/env/onprem/dev.env SAP_CLIENT_OVERRIDE=300 node mcp/sc
 - **★ ALV 报表也能无头验**（2026-10-12 更正，旧结论"带 ALV 必然 500"过宽）：无 GUI 时
   `REUSE_ALV_GRID_DISPLAY*` **自动降级成清单输出**，返回**网格标题 + 列标题 + 数据行**的文本表 ——
   列标题是不是 `TEXT-T0n` 一眼可见。**唯一硬约束：ALV 调用之前一句 `WRITE` 都不能有**，否则必 500
-  `Screen output without connection to user`（探针 `mcp/scripts/ZTEST_ALV_HEADLESS.abap` 两版对照坐实）。
+  `Screen output without connection to user`（探针 `$PROJ/scripts/ZTEST_ALV_HEADLESS.abap` 两版对照坐实）。
   诊断信息挪到 ALV 之后，或塞进列标题/数据行。
 - **验文本元素必须带 `SAP_LANGUAGE_OVERRIDE=zh`**：不传时按用户主语言（本系统 = **EN**）开会话，
   而项目文本池只有 ZH 版 ⇒ 标题/列头**全空**，极易误判成"文本元素没推上去"。

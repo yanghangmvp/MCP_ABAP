@@ -6,7 +6,7 @@ agent_created: true
 
 # SAP 事务码（TCODE）创建（ADT 通道）
 
-适用项目：示例客户 SAP ERP（`~/ABAP-AI`，系统 DEV，client 100）。
+适用项目：示例客户 SAP ERP（`$PROJ`，系统 DEV，client 100）。
 
 ## 0. 前提：ADT 通道没有 TCODE 资源
 
@@ -153,8 +153,8 @@ ENDLOOP.
 
 执行脚本与程序：
 
-- 创建程序 `mcp/scripts/ZTEST_TCODE_CREATE.abap`（$TMP，不传输）
-- 验证程序 `mcp/scripts/ZTEST_ZFID001_BTN.abap`
+- 创建程序 `$PROJ/scripts/ZTEST_TCODE_CREATE.abap`（$TMP，不传输）
+- 验证程序 `$PROJ/scripts/ZTEST_ZFID001_BTN.abap`
 
 ### 关于 `RS_TRANSACTION_ADD`
 

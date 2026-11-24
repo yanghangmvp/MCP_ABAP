@@ -6,7 +6,7 @@ agent_created: true
 
 # SAP DDIC 对象操作（ADT / MCP 通道）
 
-适用项目：示例客户 SAP ERP（`~/ABAP-AI`，系统 DEV，客户端 100，用户 devuser）。
+适用项目：示例客户 SAP ERP（`$PROJ`，系统 DEV，客户端 100，用户 devuser）。
 
 **主册只放「每次都要看的」：三条铁律、写对象的动作与通用约定、验证 SQL、卡住速查、建对象脚本的四种范式。
 专题在 `references/`：**

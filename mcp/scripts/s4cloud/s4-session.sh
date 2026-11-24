@@ -7,7 +7,8 @@
 #   ./s4-session.sh 080 --force  # 强制换新会话
 #
 # 环境变量（都可覆盖，脚本里不写死任何真实租户）：
-#   S4_ROOT       工作根目录，含 env/ 与 scripts/，默认 $HOME/ABAP-AI
+#   S4_ROOT       工作根目录，含 env/ 与 scripts/。未设时从脚本位置向上找含 env/ 的目录；
+#                 找不到直接报错（不给猜的默认值，免得会话文件落到别处）
 #   S4_ENV_DIR    公有云配置目录，默认 $S4_ROOT/env/s4cloud（OP 配置在 env/onprem/，两套分开）
 #   S4_DEV_API    开发 client 的 -api 域名，默认 https://my000000-api.s4hana.sapcloud.cn
 #   S4_DEV_UI     开发 client 的 UI 域名
@@ -19,7 +20,23 @@ set -u
 
 CLIENT="${1:-080}"
 FORCE="${2:-}"
-DIR="${S4_ROOT:-$HOME/ABAP-AI}"
+
+# 工作根目录：优先 S4_ROOT；否则从脚本位置向上找含 env/ 的目录
+if [ -z "${S4_ROOT:-}" ]; then
+  _probe="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
+  _n=0
+  while [ "$_n" -lt 5 ]; do
+    if [ -d "$_probe/env" ]; then S4_ROOT="$_probe"; break; fi
+    _probe="$(dirname "$_probe")"
+    _n=$((_n + 1))
+  done
+fi
+if [ -z "${S4_ROOT:-}" ]; then
+  echo "未找到工作根目录（含 env/ 的目录）。请设置 S4_ROOT，例如：" >&2
+  echo "  export S4_ROOT=\$HOME/my-abap-ws    # 该目录下应有 env/s4cloud/" >&2
+  exit 2
+fi
+DIR="$S4_ROOT"
 
 DEV_API="${S4_DEV_API:-https://my000000-api.s4hana.sapcloud.cn}"
 DEV_UI="${S4_DEV_UI:-https://my000000.s4hana.sapcloud.cn}"

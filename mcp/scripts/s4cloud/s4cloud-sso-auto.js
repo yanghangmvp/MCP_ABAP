@@ -24,7 +24,18 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright-core');
+
+// 依赖延迟加载：没装依赖时给一句人话，而不是一屏 require 堆栈
+const getChromium = () => {
+  try {
+    return require('playwright-core').chromium;
+  } catch {
+    console.error('缺少依赖 playwright-core。二选一：'
+      + '\n  cd mcp/src && npm install          # 源码部署装一次'
+      + '\n  或用 mcp/releases 的整包（已含 node_modules）');
+    process.exit(1);
+  }
+};
 
 const argOf = (name, dft) => {
   // 支持 --name=value 与 --name value 两种写法
@@ -40,9 +51,28 @@ const argOf = (name, dft) => {
 const CLIENT = argOf('client', process.env.S4_CLIENT || '080');
 const UI_HOST = argOf('ui', process.env.S4_UI_HOST || 'https://my000000.s4hana.sapcloud.cn');
 const API_HOST = argOf('api', process.env.S4_API_HOST || 'https://my000000-api.s4hana.sapcloud.cn');
+
+// 工作根目录：优先 S4_ROOT；否则从脚本位置向上找含 env/ 的目录（工作区布局）
+// 找不到就报错，不给一个猜的默认值——猜错只会让会话文件落到奇怪的位置
+const resolveRoot = () => {
+  if (process.env.S4_ROOT) return path.resolve(process.env.S4_ROOT);
+  let d = __dirname;
+  for (let i = 0; i < 5; i += 1) {
+    if (fs.existsSync(path.join(d, 'env'))) return d;
+    const up = path.dirname(d);
+    if (up === d) break;
+    d = up;
+  }
+  return '';
+};
+const ROOT = resolveRoot();
 const ENV_DIR = process.env.S4_ENV_DIR
-  || require('node:path').join(process.env.S4_ROOT || require('node:os').homedir() + '/ABAP-AI',
-                              'env', 's4cloud');
+  || (ROOT ? path.join(ROOT, 'env', 's4cloud') : '');
+if (!ENV_DIR) {
+  console.error('未找到工作根目录（含 env/ 的目录）。请设置 S4_ROOT，例如：'
+    + '\n  export S4_ROOT=$HOME/my-abap-ws    # 该目录下应有 env/s4cloud/');
+  process.exit(1);
+}
 const SESSION_FILE = argOf('session', process.env.S4_SESSION || path.join(ENV_DIR, '.s4cloud-session'));
 const PROFILE = argOf('profile', process.env.S4_PROFILE || path.join(ENV_DIR, '.ias-profile'));
 const IAS_ENV = argOf('ias-env', path.join(ENV_DIR, 'ias.env'));
@@ -176,7 +206,7 @@ async function tryAutoLogin(page, creds) {
   fs.mkdirSync(PROFILE, { recursive: true });
   log(`==== 自动 SSO  client=${CLIENT}  headless=${HEADLESS} ====`);
 
-  const ctx = await chromium.launchPersistentContext(PROFILE, {
+  const ctx = await getChromium().launchPersistentContext(PROFILE, {
     executablePath: EXE || undefined,
     headless: HEADLESS,
     ignoreHTTPSErrors: true,

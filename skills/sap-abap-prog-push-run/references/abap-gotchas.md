@@ -46,7 +46,7 @@ PERFORM assert_eq USING 1 '返回类型应为 S' gv_e gv_a.
 ```
 
 - **`adt.js query`（该 SQL 服务）不支持聚合函数**：`SELECT MIN(belnr) AS minb FROM bkpf` 报 `Unknown column name "MIN(BELNR)"`；`SELECT COUNT(*) AS c FROM t` 可用。要极值就取全量再本地算。
-- 复核取值逻辑时可写**无选择屏幕的** `$TMP` 诊断报表（`adt.js run` 能跑），一次验证多个假设：范围表语义 + 真实数据分布 + 状态字典。范式 `mcp/scripts/ZTEST_ZFIR005_DIAG.abap`。
+- 复核取值逻辑时可写**无选择屏幕的** `$TMP` 诊断报表（`adt.js run` 能跑），一次验证多个假设：范围表语义 + 真实数据分布 + 状态字典。范式 `$PROJ/scripts/ZTEST_ZFIR005_DIAG.abap`。
   *（2026-09-23 已实测复核：裸 `REPORT`、无 `PARAMETERS` / `SELECTION-SCREEN` 的程序，`adt.js run` **正常运行**并回全部 `WRITE` 输出。所以**不要**为了「能跑」去加占位选择屏幕。）*
 - **⭐ `adt.js run` 回 `Error: Program does not exist!`（HTTP 200）时，先原样重试 2~3 次，不要改代码。**
   该短文本是 ADT 控制台侧**偶发**返回，**与程序是否存在 / 是否激活无关**：实测同一系统同一 client，
@@ -59,7 +59,7 @@ PERFORM assert_eq USING 1 '返回类型应为 S' gv_e gv_a.
   这是**单次观测 + 多变量同改**造成的错误归因，隔日复查即被推翻。**排除性归因必须一次只动一个变量，且要能稳定复现。**
 - **`fieldcat-fieldname` 写错不报激活错、运行期才炸**：本轮把 `ZFDJWJ` 写成 `ZFKDJWJ` 之外的拼法（与 `ty_alv` 组件不一致），激活一路通过，ALV 一渲染就找不到列。**推源码前先本地校验**：把 `frm_build_fcat` 里所有 `fieldname = 'XXX'` 抽出来，与 `ty_alv` 的组件名列表取差集，同时查重、查 `TEXT-Tnn` 是否连续。用 Python 正则扫一遍只要几秒。
 
-- **`yyyy.mm` 期间 → 时间戳区间的换算走字符拼接，别做数值运算**：`ZSPTIM` 是 `DEC(15)` 存 `YYYYMMDDHHMMSS`，用 `CONCATENATE lv_gjahr lv_monat '00000000' INTO lv_low.` / `'99999999' INTO lv_high.` 构区间边界，避免 15 位大数的舍入/溢出。跨年回绕（如 11 月 ~ 次年 2 月）要**拆成多段 range 追加**，不能只给一个区间。换算正确性用 `$TMP` 探针验证（范式 `mcp/scripts/ZTEST_ZFID001A_CHK.abap`，覆盖单月 / 全年 / 跨年回绕三类用例）。
+- **`yyyy.mm` 期间 → 时间戳区间的换算走字符拼接，别做数值运算**：`ZSPTIM` 是 `DEC(15)` 存 `YYYYMMDDHHMMSS`，用 `CONCATENATE lv_gjahr lv_monat '00000000' INTO lv_low.` / `'99999999' INTO lv_high.` 构区间边界，避免 15 位大数的舍入/溢出。跨年回绕（如 11 月 ~ 次年 2 月）要**拆成多段 range 追加**，不能只给一个区间。换算正确性用 `$TMP` 探针验证（范式 `$PROJ/scripts/ZTEST_ZFID001A_CHK.abap`，覆盖单月 / 全年 / 跨年回绕三类用例）。
 
 ### 8.2 ★ `SY-TABIX` 会被 `READ TABLE` 改写 —— 循环里记行号必须第一句就取
 
