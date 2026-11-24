@@ -1,6 +1,9 @@
 # 可用工具清单
 
-> 版本 v7.0.3 / 打包 2026-10-23，实测 `exposition=readonly,high` 下 210 个工具（其中写操作类 100 个）。
+> 版本 v7.0.3 本地分支，`exposition=readonly,high`（宿主实际配置）下实测 **202 个工具**：
+> 写操作类 105 个（`Create/Update/Delete/Set/Add/Activate/Release/Publish/Unpublish/Generate` 前缀），
+> 其余 97 个为读取、校验、执行类。统计日期 2026-11-24。
+> 开 `low` 会再加 112 个低层工具（去重后共 345 个注册项），默认不暴露。
 > 具体入参让 AI 直接调 tools/list 或看工具描述即可。
 
 - ActivateAccessControl
