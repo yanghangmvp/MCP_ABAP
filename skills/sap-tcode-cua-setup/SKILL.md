@@ -16,7 +16,7 @@ agent_created: true
 | 给程序的 STANDARD 状态加工具栏按钮 / 功能码 | `gen_cua.js` → `RS_CUA_INTERNAL_FETCH/WRITE/GENERATE` | §2 |
 | 新报表交付的顺序 | 推源码 → 建 TCODE → 配 CUA | §3 |
 
-## 0. 共同前提：ADT 这两个资源都没有
+# 0. 共同前提：ADT 这两个资源都没有
 
 先确认再动手：抓 `/sap/bc/adt/discovery`，顶层集合里有 `programs / ddic / functions / classes / textelements / …`，**既没有 `tcodes` 也没有 GUI 状态**。所以事务码和工具栏按钮都不能像程序、DDIC 对象那样直接 PUT 出来。
 
