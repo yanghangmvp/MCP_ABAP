@@ -135,7 +135,7 @@ ENDFORM.
 
 ### 7.5 ★ 自动登记功能码：绕开 SE41（2026-09-17 突破）
 
-> 完整操作手册见独立技能 **`sap-tcode-cua-setup`**（§2 GUI 状态）。
+> 完整操作手册见本册 [`tcode-cua-api.md`](tcode-cua-api.md) §2 GUI 状态。
 
 **结论：GUI 状态的功能码可以用 SE41 的宿主 API 自动写，不必人工。** 与「ADT 无 TCODE 资源 → 写 `$TMP` 报表调 `RPY_TRANSACTION_INSERT`」同构。
 

@@ -148,7 +148,7 @@ OBJ=ZXXX OBJ_TYPE=PROG/P OBJ_URI=/sap/bc/adt/... node mcp/scripts/_act_dbg.js  #
     `ABAP_报表程序开发模板_文本元素.csv`（文本编号口径：`001/002` 标题、`003` 未查询到数据、`T01+` 列标题）；
     再找**同类型正在跑**的程序当实现范式（报表看 `FICO/ZFIR_0237`）。**硬指标**：程序头八字段 + 摘要/注意/变更记录；
     事件五段；`END-OF-SELECTION` 按 `sy-batch` 分流；FORM 用模版命名；**ALV 一律 LVC 不用 SLIS**；
-    建表字段**一律挂数据元素**。自检清单见技能 `sap-abap-prog-push-run` §1.0。
+    建表字段**一律挂数据元素**。自检清单见技能 `sap-abap-object-delivery` §1.0。
 13. ★★ **命名先报，请求号不自己造（2026-10-22 用户定，越线即返工）**：
     - **绝不自行创建请求号**：不建 request / task、不调任何 `create_transport` 类接口、不臆测 `DEVK9xxxxx`。
       推可传输对象前若缺 `CORR_NR` ⇒ **停手报告还差请求号，由用户自己输入**；
@@ -227,7 +227,7 @@ OBJ=ZXXX OBJ_TYPE=PROG/P OBJ_URI=/sap/bc/adt/... node mcp/scripts/_act_dbg.js  #
   `UpdateStructure` 对不存在的对象报 403（被翻成 CSRF 失败）⇒ 新对象必须 `CreateStructure`。
   `CreateTableType` 用 **`row_type_name`**；`DeleteTableType` 带 `transport_request`。
   字段一律 `data_type:"STRING"`；嵌套用 `structure_ref`、明细用 `table_ref`；建后核 `TADIR.MASTERLANG=1`。
-  → 细节见技能 `sap-ddic-object-ops`。
+  → 细节见技能 `sap-abap-object-delivery` §2。
 - **新建 FM 默认不远程使能** ⇒ ADT 属性资源 PUT（媒体类型
   **`application/vnd.sap.adt.functions.fmodules.v3+xml`**，用 `application/xml` 返 406）改 `processingType`→`"rfc"`。
   ★ PUT 的 URL **必须同时带 `corrNr`**：只带 `lockHandle` 会返 500 /「已在用户 xxx 请求中锁定」——那是缺 `corrNr`，**不是真锁**。
@@ -438,10 +438,8 @@ OBJ=ZXXX OBJ_TYPE=PROG/P OBJ_URI=/sap/bc/adt/... node mcp/scripts/_act_dbg.js  #
 |---|---|
 | `sap-abap-bapi-usage` | ★ **BAPI 索引**：一个 BAPI 一个文件，按名 / 按任务 / 按症状三路查 |
 | `sap-abap-pitfalls` | ★ **踩坑与解法库（跨项目通用）**：约 120 条「现象→根因→解法」，含静默失效清单、假锁/假成功判定、ST22 排查手法。排障先查它 |
-| `sap-abap-prog-push-run` | 报表推送/激活/运行/测试报告、集团切换、500 根因定位、嵌套结果集 |
-| `sap-ddic-object-ops` | 域/数据元素/表/结构的建与改、MASTERLANG、代理与假锁 |
+| `sap-abap-object-delivery` | ★ **对象交付主册**：报表推送/激活/运行/测试报告、集团切换、500 根因定位、DDIC 建与改（MASTERLANG、代理与假锁）、事务码与 GUI 状态 |
 | `sap-json-interface-mapping` | `name_mappings`、大小写、压缩丢空值、三形态探针 |
-| `sap-tcode-cua-setup` | 建事务码、`gen_cua.js` 批量登记 GUI 状态 |
 | `sap-excel-io-ops` | Excel 进出两向：上传 dump 定位、导出列映射 |
 
 ---

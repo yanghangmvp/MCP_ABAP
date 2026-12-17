@@ -15,11 +15,9 @@ cp -r skills/sap-* ~/.workbuddy/skills/
 | 技能 | 内容 | 体量 |
 |---|---|---|
 | [sap-abap-bapi-usage](sap-abap-bapi-usage/SKILL.md) | ★ **调 BAPI 之前先看这个**。索引式：`SKILL.md` 只有三张查找表（按 BAPI 名 / 按任务 / 按症状），正文在 `references/` 一个 BAPI 一个文件 | 131 行 + 18 册 1465 行 |
-| [sap-abap-pitfalls](sap-abap-pitfalls/SKILL.md) | ★ **踩坑库**。约 120 条「现象 → 根因 → 解法」+ 症状速查表 + 五阶段开工 checklist | 282 行 + 569 行 |
-| [sap-abap-prog-push-run](sap-abap-prog-push-run/SKILL.md) | 报表推送 / 激活 / 无头运行 / 测试报告。主册只留主干，专题分七册：传输请求与 FM、文本元素、ALV 按钮与 CUA、500 定位、探针纪律、语法/激活报错、生产订单状态 | 162 行 + 7 册 1089 行 |
-| [sap-ddic-object-ops](sap-ddic-object-ops/SKILL.md) | 域 / 数据元素 / 表 / 结构 / 表类型的建与改；主册给铁律、动作序列、卡住速查、建对象脚本的四种范式，另四册：建表 / 字段建模 / 结构改造 / 删除与 E071 | 191 行 + 4 册 432 行 |
-| [sap-tcode-cua-setup](sap-tcode-cua-setup/SKILL.md) | **报表程序的外围对象**：事务码（`RPY_TRANSACTION_INSERT`，`transaction_type` 必须用 `ststc_c_type_report`）+ GUI 状态功能码（`gen_cua.js` 配置驱动，`pfno` 只能 01~48）；两者同构 —— ADT 无资源就写 `$TMP` 报表调宿主 API | 494 行 |
-| [sap-s4hana-cloud-adt-connect](sap-s4hana-cloud-adt-connect/SKILL.md) | 接 S/4HANA Cloud 公有云：SSO→reentrance ticket→会话；会话无人值守续期；写对象的锁/406/EU510 排错；ABAP Cloud 语言版本禁用清单 | 425 行 |
+| [sap-abap-pitfalls](sap-abap-pitfalls/SKILL.md) | ★ **踩坑库**。约 120 条「现象 → 根因 → 解法」+ 症状速查表 + 五阶段开工 checklist | 285 行 + 569 行 |
+| [sap-abap-object-delivery](sap-abap-object-delivery/SKILL.md) | ★ **对象交付主册**：三条作业路径（推源码 / 建改 DDIC / 配事务码与 GUI 状态）共用同一条链路与同一套铁律（ZH 语言、剥代理、请求号双规则、200 ≠ 成功、lock→PUT→unlock→activate），主册只留主干，专题分 12 册：传输请求与 FM、文本元素、ALV 按钮与 CUA、500 定位、探针纪律、语法/激活报错、生产订单状态、建表、字段建模、结构改造、删除与 E071、事务码与 CUA 全参数表 | 343 行 + 12 册 2011 行 |
+| [sap-s4hana-cloud-adt-connect](sap-s4hana-cloud-adt-connect/SKILL.md) | 接 S/4HANA Cloud 公有云：SSO→reentrance ticket→会话；会话无人值守续期；写对象的锁/406/EU510 排错；ABAP Cloud 语言版本禁用清单 | 432 行 |
 | [sap-json-interface-mapping](sap-json-interface-mapping/SKILL.md) | 接口 JSON 键名命中契约：`name_mappings` 大小写、`compress` 丢空值、三形态探针 | 174 行 |
 | [sap-excel-io-ops](sap-excel-io-ops/SKILL.md) | **Excel 两个方向**：进（ALSM 上传 dump → 复现读取顺序反查到具体单元格，含 TAB 拆列致列号右移）+ 出（导出列 ↔ 源码字段映射，「比值对撞 + 总量二次确认」四步法）；另四册是 FAGLFLEXT 复现 → 恒等式定位 → ACDOCA 核对 → 导出指引的连续取证链 | 306 行 + 4 册 566 行 |
 
@@ -60,7 +58,7 @@ cp skills/sap-abap-bapi-usage/references/_模板.md \
 2. **一个事实只有一处** —— 同一个坑不在分册间复制；主册只放判据 + 一行指引。
 3. **单册超 300 行再拆** —— 否则拆成一堆 50 行的碎片，读的人要在文件之间来回跳。
 
-现状：BAPI 18 册、prog-push-run 7 册、ddic 4 册、export-column-mapping 4 册；其余技能仍是单文件（≤350 行）。
+现状：BAPI 18 册、object-delivery 12 册、excel-io 4 册；其余技能仍是单文件（≤350 行）。
 
 ## 什么内容不进技能库
 

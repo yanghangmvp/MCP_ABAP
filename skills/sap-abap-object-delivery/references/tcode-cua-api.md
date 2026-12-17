@@ -1,8 +1,4 @@
----
-name: sap-tcode-cua-setup
-description: 给 ABAP 报表程序配「外围对象」：事务码（TCODE / SE93）与 GUI 状态功能码（CUA / 工具栏按钮 / SE41）。ADT 这两个资源都没有，一律写 $TMP 报表调宿主 API —— TCODE 用 RPY_TRANSACTION_INSERT（transaction_type 必须是 ststc_c_type_report，传错静默失败还留脏 TADIR），CUA 用 gen_cua.js 配置驱动（pfno 只能 01~48，49 以上按钮点了必报「无效脚本标识」）。含落地多表校验、基线选择、图标配对。要建事务码、批量配按钮、查「按钮点了没反应」时加载。
-agent_created: true
----
+> 本册是 `sap-abap-object-delivery` §3（配外围对象）的详版：事务码与 CUA 的全部参数表、pfno 分段对照、图标配对、底层五步、四个编译坑都在这里。主册只留「选哪条路 + 三个致命参数」。
 
 # SAP 报表程序的「外围对象」：事务码 + GUI 状态（ADT 通道）
 
@@ -479,8 +475,8 @@ CALL FUNCTION 'RS_CUA_GET_FUNCTIONS'
 | 步骤 | 做什么 | 归哪 |
 |---|---|---|
 | 1 | 生成源码 + 文本元素 + CUA 配置 | 项目自己的生成器 |
-| 2 | 推源码并激活 | 技能 `sap-abap-prog-push-run` |
-| 3 | 文本元素单独激活 | 技能 `sap-abap-prog-push-run` 的 `references/text-elements.md` §6.0 |
+| 2 | 推源码并激活 | 主册 §1 |
+| 3 | 文本元素单独激活 | 主册 §1.1 与 [`text-elements.md`](text-elements.md) §6.0 |
 | 4 | 建 TCODE（§1）、配 GUI 状态（§2） | **本册** |
 
 ```bash

@@ -94,7 +94,7 @@ CALL FUNCTION 'ZSAP_ISP001' IMPORTING es_return = ls_ret TABLES it_item = lt_ite
 `Resource controller does not support method PUT`（tables 资源不收结构）。
 改结构字段用 `UpdateStructure {structure_name, ddl_code, transport_request, activate}`，步骤
 `lock→check_new_code→update→unlock→check_inactive→activate`，返回 `activated:true` 才算成功。
-范式：`GetStructure` 取 DDL → 锚点替换 → 回推 → `dd03l` 复核（写法见 `sap-ddic-object-ops` 范式三）。
+范式：`GetStructure` 取 DDL → 锚点替换 → 回推 → `dd03l` 复核（写法见 [`structure-ops.md`](structure-ops.md) 与主册 §2.2 范式三）。
 
 **结构被 FM 引用时**：AF 激活 FM 会连带生效（`push_fm_source.js` 走完即可）；
 `ActivateFunctionGroup` / `ActivateFunctionModule` 在对象已 active 时返回

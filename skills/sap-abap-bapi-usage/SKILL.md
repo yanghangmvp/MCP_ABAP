@@ -127,5 +127,5 @@ cp _模板.md bapi-xxx-yyy.md       # 文件名 = BAPI 全名小写、下划线�
 | 技能 | 分工 |
 |---|---|
 | `sap-abap-pitfalls` | 非 BAPI 类坑（语法、ADT 激活、ALV、F4、DDIC） |
-| `sap-abap-prog-push-run` | 报表侧：推送、激活、无头运行、500 定位 |
+| `sap-abap-object-delivery` | 对象交付主册：推源码、激活、运行、DDIC 建改、事务码与 GUI 状态 |
 | `sap-json-interface-mapping` | 接口 JSON 报文的键名与空值控制 |

@@ -7,8 +7,8 @@
 
 | 目录 | 是什么 | 边界 |
 |---|---|---|
-| `mcp/` | 能跑起来的 ABAP ADT 通道：MCP Server 便携构建、离线整包、18 个 ADT 作业脚本、部署与踩坑文档 | 只要连通 SAP，取这一块就够 |
-| `skills/` | 10 个可被 Agent 自动加载的技能包（BAPI 索引、踩坑库、推送流程、DDIC、CUA、TCODE 等） | 与 MCP 解耦，可单独拷进 `~/.workbuddy/skills/` |
+| `mcp/` | 能跑起来的 ABAP ADT 通道：MCP Server 便携构建、离线整包、23 个 ADT 作业脚本（含统一 CLI `abap`）、部署与踩坑文档 | 只要连通 SAP，取这一块就够 |
+| `skills/` | 6 个可被 Agent 自动加载的技能包（BAPI 索引、踩坑库、对象交付、公有云、接口 JSON、Excel） | 与 MCP 解耦，可单独拷进 `~/.workbuddy/skills/` |
 
 两块互不依赖：`mcp/` 不需要 `skills/` 才能运行，`skills/` 里的命令默认按仓库根的相对路径书写（`node mcp/scripts/adt.js ...`）。
 
@@ -20,10 +20,10 @@
 | 离线整包 | 含 `node_modules`，免 `npm install`、免外网，解压即用 | Releases 页附件 |
 | 一键安装 | 生成 env（权限 600）+ 合并 `~/.workbuddy/mcp.json`（改动前自动备份） | `mcp/src/install.mjs` |
 | 自检 | 验证 server 启动 / 工具数量 / 到 SAP 的端到端 SQL | `mcp/src/verify.mjs` |
-| 作业脚本 | 18 个 ADT 直连脚本：回读源码、推源码、推文本元素、激活、查 dump、删探针、CUA 登记、E2E 探针生成 | `mcp/scripts/` |
-| 公有云脚本 | 4 个 S/4HANA Cloud 专用：会话自动续期、SSO 免人工登录、推类/推 DDIC | `mcp/scripts/s4cloud/` |
+| 作业脚本 | 23 个 ADT 直连脚本：统一 CLI `abap`（get/push/text/act/lock/q/run/dumps/doctor）、回读源码、推源码、推文本元素、激活、查 dump、删探针、CUA 登记、E2E 探针生成、锁账本 | `mcp/scripts/` |
+| 公有云脚本 | 6 个 S/4HANA Cloud 专用：会话自动续期、SSO 免人工登录、会话注入代理、推类/推 DDIC | `mcp/scripts/s4cloud/` |
 | 经验文档 | 写入铁律、踩坑清单、脚本手册、交付检查清单 | `mcp/docs/` |
-| 技能包 | 10 个可自动加载的 Agent Skill：BAPI **索引**（一个 BAPI 一个文件）、120 条踩坑库、报表推送、DDIC、CUA、TCODE、接口 JSON 等 | `skills/` |
+| 技能包 | 6 个可自动加载的 Agent Skill：BAPI **索引**（一个 BAPI 一个文件）、120 条踩坑库、对象交付（推送/DDIC/TCODE/CUA 三合一）、公有云、接口 JSON、Excel | `skills/` |
 | 示例档案 | 一份真实项目作业总纲的脱敏版：开工前必问的 8 件事 + 填好的样例 | `skills/examples/` |
 
 **适用范围**：On-Premise ECC / S/4HANA + Basic Auth + ADT（S_ADT_RES 权限）+ Node.js >= 22；客户端以 WorkBuddy 为主，stdio 配置同样适用于其他 MCP 客户端。
@@ -76,16 +76,21 @@ cd MCP_ABAP
 ```bash
 # 离线：把 zip 里的 mcp-abap-adt/node_modules 解压到 mcp/src/node_modules
 # 在线：
-cd mcp/portable && npm install --omit=dev
+cd mcp/src && npm install --omit=dev
 ```
 
 然后在 `mcp/src/` 里跑一次 `install.mjs --name=dev ...`。生成的 `mcp/src/env/onprem/dev.env` 同时供 MCP Server 和 `mcp/scripts/` 使用；脚本默认读它，也可用 `SAP_ENV_FILE` 指向别的环境文件。
 
 ```bash
-# 回读现网源码（改任何既有对象前的第一步）
-node mcp/scripts/get_source.js PROG ZMY_PROGRAM --out=/tmp/before.abap
+# 统一 CLI（推荐）：先自检，再干活
+node mcp/scripts/abap.js doctor
+node mcp/scripts/abap.js get PROG ZMY_PROGRAM --out=/tmp/before.abap     # 回读现网源码（改任何既有对象前的第一步）
+node mcp/scripts/abap.js q "SELECT bukrs, butxt FROM t001" 20            # 查数
+node mcp/scripts/abap.js dumps                                          # 看短转储
+node mcp/scripts/abap.js push prog ZMY_PROGRAM --src=x.abap --desc="标题" --pkg=ZMY_PKG --corr=DEVK900006
 
-# 查数 / 运行程序 / 看短转储
+# 也可以直接调底层脚本
+node mcp/scripts/get_source.js PROG ZMY_PROGRAM --out=/tmp/before.abap
 node mcp/scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 node mcp/scripts/adt.js dumps
 ```
@@ -132,7 +137,7 @@ node mcp/scripts/adt.js dumps
 | [01 · 部署指南](mcp/docs/01-部署指南.md) | 多系统/多集团、手动配置、报错对照表、自检排错 |
 | [02 · ADT 写入铁律](mcp/docs/02-ADT写入铁律.md) | 六条硬约束 + 「返回成功但数据没变」的判定手法 |
 | [03 · 踩坑清单](mcp/docs/03-踩坑清单.md) | 约 40 条「现象 → 根因 → 解法」，覆盖语法 / DDIC / FM / JSON 接口 / F4 / 探针 |
-| [04 · 作业脚本手册](mcp/docs/04-作业脚本手册.md) | 18 个脚本的用途、参数、示例与前置条件 |
+| [04 · 作业脚本手册](mcp/docs/04-作业脚本手册.md) | 23 个脚本的用途、参数、示例与前置条件（含统一 CLI `abap`） |
 | [05 · 交付流程与检查清单](mcp/docs/05-交付流程与检查清单.md) | 新项目开工到交付的五阶段 checklist |
 | [06 · S/4HANA 公有云实施记录](mcp/docs/06-S4HANA公有云实施记录.md) | ★ 公有云（ABAP Cloud）这条完全不同的路：SAML/IAS 通道、stateful 锁、语言版本禁用清单、CDS `LA(020)`、OData/EML 写法、性能与并发的实测结论 |
 
@@ -150,10 +155,8 @@ cp -r skills/sap-* ~/.workbuddy/skills/     # 装进 WorkBuddy
 |---|---|
 | `sap-abap-bapi-usage` | ★ **BAPI 索引**：一个 BAPI 一个文件（15 个接口册 + 3 个通用册 + 新增模板），SKILL.md 只有三张查找表；新增一个 BAPI = 加一个文件 + 索引加一行 |
 | `sap-abap-pitfalls` | ★ 约 120 条「现象 → 根因 → 解法」+ 症状速查表 + 五阶段开工 checklist |
-| `sap-abap-prog-push-run` | 报表侧全流程：推送 / 激活 / 无头运行 / 500 定位 / ALV 按钮与 GUI 状态 / 文本元素 / **批导双按钮状态机** / **E2E 探针纪律** / 测试报告 |
-| `sap-ddic-object-ops` | 域 / 数据元素 / 表 / 结构 / 表类型的建与改 |
+| `sap-abap-object-delivery` | ★ **对象交付主册**（三条路径 + 12 册专题）：推源码 / 激活 / 无头运行 / 500 定位 / ALV 按钮与 GUI 状态 / 文本元素 / 测试报告；DDIC（域 / 数据元素 / 表 / 结构 / 表类型）建与改；外围对象（批量建事务码 `RPY_TRANSACTION_INSERT` + 批量登记 GUI 状态功能码 `gen_cua.js`，都绕开 SE93/SE41 人工操作） |
 | `sap-json-interface-mapping` | 接口报文键名命中契约、`compress` 丢空值、三形态探针 |
-| `sap-tcode-cua-setup` | 报表程序的外围对象：批量建事务码（`RPY_TRANSACTION_INSERT`）+ 批量登记 GUI 状态功能码（`gen_cua.js`），两者都绕开 SE93/SE41 人工操作 |
 | `sap-excel-io-ops` | Excel 两个方向：**进**（上传 dump 反查到具体单元格，含 TAB 拆列坑）、**出**（导出列 ↔ 源码字段映射，数据对撞不按标签猜） |
 | `sap-s4hana-cloud-adt-connect` | ADT 接 S/4HANA Cloud 公有云：SAML/IAS 认证链路、会话无人值守续期、写对象的锁与 406/EU510 排错、ABAP Cloud 语言版本禁用清单 |
 
@@ -253,8 +256,10 @@ MCP_ABAP/
 │   │   ├── scripts/pack-portable.mjs   一条命令重打发布包
 │   │   └── env/              onprem/ 与 s4cloud/ 模板（入库只有 *.env.example）
 │   ├── releases/             发布说明（zip 走 Releases 附件，不入库）
-│   ├── scripts/              18 个 ADT 直连作业脚本（On-Premise）
+│   ├── scripts/              23 个 ADT 直连作业脚本（On-Premise；abap.js = 统一 CLI）
+│   │   ├── abap.js           ★ 统一 CLI 入口（代理模式）
 │   │   ├── prep_object.js    改对象前的一轮预取（最常用的一个）
+│   │   ├── lock.js / lib/lockguard.js  编辑锁查看/释放/诊断 + 锁账本
 │   │   ├── sync-check.mjs    仓库 vs 现场工作区的漂移检查
 │   │   └── s4cloud/          6 个公有云脚本（SSO 续期 / 会话代理 / 推类 / 推 DDIC）
 │   └── docs/                 部署指南 / 写入铁律 / 踩坑清单 / 脚本手册 / 交付清单 / 公有云记录
@@ -262,7 +267,7 @@ MCP_ABAP/
 └── skills/                   ── 可自动加载的 Agent Skill（与 MCP 解耦）
     ├── README.md             技能索引与选型（含 $PROJ 占位符约定与脱敏规则）
     ├── examples/             项目作业总纲示例档案（脱敏，抄结构不抄约定）
-    └── sap-*/                10 个技能（BAPI 索引 18 分册、踩坑库 120 条 等）
+    └── sap-*/                6 个技能（对象交付 12 分册、BAPI 索引 18 分册、踩坑库 120 条 等）
 ```
 
 > **只改 `mcp/src`。** 2026-11-24 之前仓库里另有一份 `portable/`，是 fork 的手工快照，

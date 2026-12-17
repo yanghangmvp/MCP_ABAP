@@ -430,3 +430,7 @@ node mcp/scripts/s4cloud/write-class.js <类名> mcp/scripts/abap/<类名>.abap 
   先确认本地代理端口是否在监听（实测 Clash 7897 可能根本没起）。
 - **TLS**：中国区租户用公共 CA 证书，`ssl_verify_result=0`，**不需要** `NODE_TLS_REJECT_UNAUTHORIZED=0`。
 - **会话时效**：`SAP_SESSIONID_*` 会因空闲超时失效，失效后重跑 `s4cloud-sso.js` 即可。
+
+## 补充（2026-12-17）
+- 当前会话文件实际在 `$PROJ/env/s4cloud/.s4cloud-session`（`--cookie-file` 显式传入，脚本默认旧路径会 401）。
+- 行为池类（`ZBP_R_*`）的实现代码在 `includes/implementations`，用 `abap/push_class_include.py --file X.abap --class ZBP_R_XXX --include implementations ...` 推送并激活。

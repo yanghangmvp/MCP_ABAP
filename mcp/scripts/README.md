@@ -9,11 +9,29 @@
 cp mcp/src/env/onprem/dev.env.example mcp/src/env/onprem/dev.env && chmod 600 mcp/src/env/onprem/dev.env
 
 # 2. 依赖（mcp/releases/ 的整包已含 node_modules，源码部署需装一次）
-cd mcp/portable && npm install --omit=dev && cd ../..
+cd mcp/src && npm install --omit=dev && cd ../..
 
 # 3. 冒烟
 node mcp/scripts/adt.js query "SELECT bukrs, butxt FROM t001"
 ```
+
+## 统一入口：`abap.js`
+
+`abap.js` 是代理层：把常用动作收成一条命令，底层脚本的踩坑修正一行不动。
+
+```bash
+node mcp/scripts/abap.js doctor                      # 环境自检：env / 依赖 / 关键脚本 / 锁账本
+node mcp/scripts/abap.js get PROG ZMY_PROG --out=/tmp/before.abap
+node mcp/scripts/abap.js push prog ZMY_PROG --src=x.abap --desc="标题" --pkg=ZMY_PKG --corr=DEVK900006
+node mcp/scripts/abap.js text read ZMY_PROG symbols --active
+node mcp/scripts/abap.js act PROG ZMY_PROG
+node mcp/scripts/abap.js lock list --system
+node mcp/scripts/abap.js q "SELECT bukrs, butxt FROM t001" 20 --client=300
+```
+
+子命令：`get / push(prog|incl|fm|clas) / text(read|push) / act / lock(list|fix|diag|wait) / q / run / table / dumps / dump / env / doctor`。
+全局选项：`--env=dev|qas|s4|<路径>`、`--client=N`、`--dry`。非 `$TMP` 包缺 `--corr` 会被 preflight 直接拒绝（CLI 绝不代取请求号）。
+工作区根（env、`backup/locks` 账本所在）优先取 `ABAP_WS`，否则向上找含 `env/` 或 `backup/` 的目录，最后回落 `mcp/src`。
 
 所有脚本都认这三个环境变量：
 
@@ -43,6 +61,7 @@ ABAP_WS=$PROJ node mcp/scripts/prep_object.js CLAS ZCL_IF_LOG --json
 
 | 脚本 | 用途 |
 |---|---|
+| `abap.js` | **统一 CLI 入口**（代理模式）。子命令见上，内置 preflight |
 | `adt.js` | 主力工具。`query` / `table` / `run` / `dumps` / `dump` 五个子命令 |
 | `call-adt-tool.js` | 直接调单个 MCP 工具名，用来绕过 MCP 封装做底层验证 |
 
@@ -52,6 +71,8 @@ ABAP_WS=$PROJ node mcp/scripts/prep_object.js CLAS ZCL_IF_LOG --json
 |---|---|
 | `push_prog_source.js` | 推 REPORT 源码（`SRC_FILE` / `PROGS` 批量） |
 | `push_fm_source.js` | 推函数模块（`TARGET_GROUP` / `TARGET_FM`） |
+| `push_clas_source_adt.js` | 直连 ADT 推全局类并激活（`CLS` / `SRC_FILE` / `CORR_NR`） |
+| `push_prog_update.js` | 更新已存在 REPORT 源码（lock→PUT→unlock，不激活） |
 | `push_include_source.js` | 推 INCLUDE |
 | `push_table_ddl.js` | 推表 DDL |
 | `push_textelements.js` | 推文本元素（`TE_FILE` 指向 JSON） |
@@ -67,6 +88,9 @@ ABAP_WS=$PROJ node mcp/scripts/prep_object.js CLAS ZCL_IF_LOG --json
 |---|---|
 | `adt_ddic.js` | DDIC 直连诊断：`probe` / `unlock` / `delete` / `activate`，绕开 MCP 的「假锁」提示 |
 | `set_fm_rfc.js` | 打开/关闭函数模块的 RFC 标记 |
+| `activate_obj.js` | 直连 ADT 激活任意对象（绕过 MCP `ActivateObjects` 的 403） |
+| `lock.js` | 编辑锁查看 / 释放 / 诊断 / 等待（`list` / `fix` / `diag` / `wait`） |
+| `lib/lockguard.js` | 锁账本与自动恢复：LOCK 成功落盘 `backup/locks/`，UNLOCK 即删；被强杀的残留锁可复刻原会话释放 |
 
 ### 两个带配置的工具
 
@@ -75,7 +99,7 @@ ABAP_WS=$PROJ node mcp/scripts/prep_object.js CLAS ZCL_IF_LOG --json
 | `gen_cua.js` | `mcp/scripts/cua/config/<PROG>.json` + `mcp/scripts/cua/ZCUA_APPLY.tpl.abap` | GUI 状态功能码登记。配置驱动，`pfno` 自动挑号，重跑幂等。仓库给了一份 `ZMY_PROG.json` 作样例，照抄改按钮即可 |
 | `gen_e2e_harness.js` | `$PROJ/scripts/harness/<PROG>.json` | 把生产报表复制成 `$TMP` E2E 探针，切开「ALV 渲染限制」与「真实转储」。配置含 `src` / `out` / `replace` / `dumpForm` 四段 |
 
-`gen_e2e_harness.js` 的配置没有通用样例可给（`dumpForm` 是按业务造的测试数据），结构看脚本头注释；`dumpForm` 的写法参照 [`skills/sap-abap-prog-push-run/references/probe-e2e.md`](../../skills/sap-abap-prog-push-run/references/probe-e2e.md) §8.0.1 的三段式探针范式。
+`gen_e2e_harness.js` 的配置没有通用样例可给（`dumpForm` 是按业务造的测试数据），结构看脚本头注释；`dumpForm` 的写法参照 [`skills/sap-abap-object-delivery/references/probe-e2e.md`](../../skills/sap-abap-object-delivery/references/probe-e2e.md) §8.0.1 的三段式探针范式。
 
 ## 技能里提到但本仓库未收录的 13 个
 
@@ -83,7 +107,7 @@ ABAP_WS=$PROJ node mcp/scripts/prep_object.js CLAS ZCL_IF_LOG --json
 
 | 脚本 | 做什么 | 可参照的收录脚本 |
 |---|---|---|
-| `create_isp014_objects.js` | 一次建整套 DDIC 对象（表+结构+数据元素） | `adt_ddic.js` + `sap-ddic-object-ops` §1 |
+| `create_isp014_objects.js` | 一次建整套 DDIC 对象（表+结构+数据元素） | `adt_ddic.js` + `sap-abap-object-delivery` §2 |
 | `create_ztepicbcde.js` | 批量建域+数据元素+多张表 | 同上 |
 | `add_ztepic01_fields.js` | 给已有表追加字段 + 配套数据元素 | 同上 |
 | `add_ztepic07_fields.js` | 按外部数据字典复刻整张表 | 同上 |
@@ -114,6 +138,6 @@ ABAP_WS=$PROJ node mcp/scripts/prep_object.js CLAS ZCL_IF_LOG --json
 
 ## 约定
 
-- 路径自适应：所有脚本以 `REPO_ROOT`（= `mcp/scripts/` 的上一级）为根，`MCP_ROOT` 默认 `mcp/src/`。换目录放也能跑，或用 `MCP_ABAP_ROOT` 显式指定。
+- 路径自适应：所有脚本以 `REPO_ROOT`（= `mcp/scripts/` 的上一级）为根，`MCP_ROOT` 默认 `mcp/src/`。换目录放也能跑，或用 `MCP_ABAP_ROOT` 显式指定；项目工作区（env / backup）用 `ABAP_WS` 指定，缺省自动探测。
 - 脚本里的对象名、传输号、集团号都是**占位示例**（`ZMY_*` / `DEVK9xxxxx`），跑之前换成自己的。
 - 新增脚本照这个写：顶部 `require` 之后先放路径自适应三行，再接业务逻辑；用法写在文件头注释里。

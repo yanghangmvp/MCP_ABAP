@@ -28,7 +28,7 @@ agent_created: true
 4. **请求号不自己造**。推可传输对象缺 `CORR_NR` ⇒ 停手报告，等用户给号；新建 TADIR 对象前先报「类型+建议名+TADIR 查重结果+编号延续理由」，点头再建。已挂请求的既有对象后续改动复用原号，不再问。
 5. **不用 `Update*` 类写接口做试探性调用**。它会真写——曾用 `UpdateFunctionModule` 只传函数体「试试」，把 inactive 源码覆盖成 620 字符残版。探针只走只读接口。
 6. **交付四步**：生成 → 推源码 → 推文本元素（`PROG/PX` 须单独激活）→ 生成 GUI 状态（CUA）。文本元素不激活 = 运行时 `TEXT-xxx` 恒空。
-7. **生产源码注释：留骨架、删叙述**。保留程序头（单位/作者/日期/摘要/变更记录）+ `*&---` 框线 + FORM 横幅 + `-->`/`<--` 形参文档 + 判据型短注释；删除设计依据、口径说明、联调实测、TODO 理由、`mcp/scripts/work`/ADT/`ZTEST_*` 引用。剥离后必须 diff 证明代码本体零改动。
+7. **生产源码注释：留骨架、删叙述**。保留程序头（单位/作者/日期/摘要/变更记录）+ `*&---` 框线 + FORM 横幅 + `-->`/`<--` 形参文档 + 判据型短注释；删除设计依据、口径说明、联调实测、TODO 理由、`mcp/scripts/`/ADT/`ZTEST_*` 引用。剥离后必须 diff 证明代码本体零改动。
 8. **测试/探针对象测完即删**。先 `get_source` 留档 `backup/` → 删 → 回查 `TADIR` 清零。只删本轮自己建的；他人建的、已挂包挂请求的、在用的 DEMO 一律不动。
 9. **先查锁、先备份再写 SAP**。凭据文件不外传、不回显、不写进交付物。
 10. **用户说「数据没问题」时，更要认定程序有问题**。用「报错金额+张号」反推输入特征，写探针逐字复刻该报错；复刻成功即锁定根因。
@@ -45,6 +45,9 @@ agent_created: true
 - **三种「假锁」**：① 报「已在用户 xxx 的请求 yyy 中锁定」其实是**漏传 `transport_request`/`corrNr`**；② `UpdateDataElement` 报 `locked by another user` 其实是 400「已存在」——handler 的 `isAlreadyExistsError()` 只认英文，中文消息判不出，撞上 403 兜底被译成「被锁」（⇒ ZH 环境下 MCP 改不了已存在的数据元素，`UpdateDomain` 无此前置故不受影响）；③ `403 … not specified for this client` 是**集团不对**。
 - **真锁只有 SM12 能删** — `ESDICT`/`ESRDIRE`/`SEOCLSENQ` 三类锁挂在 ADT 会话上，`DEQUEUE_ALL`、`_scope='3'`、`DEQUEUE_EESDICT` 全部无效。`ENQUEUE_READ` 确认后请用户在 SM12 手工删，立刻重跑；别等会话超时。
 - **两句 403 含义完全不同** — `User XXX is currently editing ZFIDxxx` = 真人开着 SE80，等；`Object ... locked in task DEVK90011x not specified for this client` = 集团不对，换请求所属集团重推。混为一谈会白绕一圈。
+- **手写 HTTP 推类，每个请求都必须带 `X-sap-adt-sessiontype: stateful`** — 不带时 LOCK 句柄到下一个请求就失效，PUT 返 423 `invalid lock handle`，同时会**伪装成 `S_DEVELOP` / `RS_ACCESS_PERMISSION` 授权错误**，让人绕去查权限（曾为此浪费半天）。另外 Cookie 必须用 `http.cookiejar` 跟随 `Set-Cookie`，若每请求拿文件里的旧 `SAP_SESSIONID` 覆盖，等于每请求一个新会话，锁一样失效。`MODIFICATION_SUPPORT=NoModification` 与权限无关，别理它。现成脚本：`mcp/scripts/s4cloud/push_class.py`。
+- **必须先 UNLOCK 再 ACTIVATE** — 持锁直接激活报 `EU510 使用者 X 当前编辑 Y`，看起来像锁冲突，其实是自己。`lockHandle` 要同时放 `x-sap-adt-lock-handle` 头与 `?lockHandle=` 查询参数，句柄取自 LOCK 响应体 `<LOCK_HANDLE>`。
+- **URL 拼接 bug 会伪造授权错误** — `path` 已含 `?` 时再按 `&` 拼参会把参数塞进路径（如 `MODIFY?sap-client=080`），SAP 报 `RS_ACCESS_PERMISSION`。报权限先逐字打印实际请求 URL 核对，再怀疑权限。
 - **ADT LOCK 的 `Accept` 头必须带 datatype** — 只发 `application/xml` 时 SAP **已加锁成功**但响应 406 拿不到 `LOCK_HANDLE` ⇒ 锁泄漏，之后所有请求报「使用者 X 当前编辑」，一直骗你以为是别人占着。正确值：`application/vnd.sap.as+xml;dataname=com.sap.ad.lock.result`。
 - **脚本 `fail()` 里 `process.exit()` 跳过 `finally` ⇒ 入队锁残留** — 类推送脚本异常退出后 `SEOCLSENQ` 锁能留 40 分钟，之后所有 LOCK 报 403 像「用户开着 SE80」。写脚本一律先 UNLOCK 再退出，或改 `process.exitCode = 1`。
 - **不要替用户强删编辑锁** — ADT 删锁会丢对方未保存的修改。
@@ -72,6 +75,9 @@ agent_created: true
 - **`CALL TRANSACTION ... WITH f1 v1` 不是合法语法** — `WITH` 只接 `AUTHORITY-CHECK`。传参只能走 `USING bdcdata`；SM30 首屏只有表名一个字段（`VIMDYNFLDS` 无更新模式字段），进修改模式用 `VIEW_MAINTENANCE_CALL` + `action = 'U'`。
 - **`REPLACE ALL OCCURRENCES OF ... WITH ''` 在本类型系统会 endless loop** — 删空格/删字符改逐字符 `DO strlen TIMES` + `lv_txt+lv_i(1)` 过滤。
 - **`CONCATENATE` 不接受数值型** — `lv_cnt TYPE i` 报 must be character-like；内建函数（`strlen`/`lines`）不能直接进 `&&`（报 `The syntax for a method specification is objref->method`，一次报一批误导成箭头语法错）。数值一律用字符串模板 `|...{ lv_cnt }...|`。
+- **形参不能用 `TYPE p LENGTH n DECIMALS m`** — 保存时直接失败，只回 `ExceptionResourceScanDuringSaveFailure`（`OO_SOURCE_BASED 011`）**不给行号不给消息**，极易误判成权限/网络问题。TYPES 组件里可以这么写，**形参不行** ⇒ 先 `TYPES ty_qty TYPE p LENGTH 8 DECIMALS 2.`，形参用 `TYPE ty_qty`。**排查手法**：PUT 失败无细节时，先只推「DEFINITION 段 + 全空实现」，过则说明定义段有问题；再二分方法签名，比逐行猜快得多。
+- **`WRITE ... TO` 在 ABAP Cloud 语言版本被禁止** — 报 `"WRITE" is not allowed in the current ABAP language version`。数值转文本用 `|{ p_value }|`（模板不带千分位），必要时再 `REPLACE ',' WITH '.'`。
+- **`AT NEW / AT END OF / AT FIRST / AT LAST` 在云版本已废弃** — 警告 G3Q，不阻断激活但应改：`LOOP AT it ASSIGNING <ls> GROUP BY ( key = <ls>-field ). LOOP AT GROUP <ls> ASSIGNING <m>. ... ENDLOOP. ENDLOOP.`（GROUP BY 不要求预先 SORT）。
 - **`$TMP` 探针内不能定义 FORM；方法体外的注释不会被保存** — 探针激活报 `Statement is not accessible`（`CheckProgram` 反而不报）；类里 `ENDMETHOD` 与下一个 `METHOD` 之间的注释报 `unknown comments which can't be stored`。
 - **`SELECT-OPTIONS` 名 ≤ 8 字符** — 9 字符首次激活被拒。改短名要**同步改文本元素 `selections` 条目名**（旧变式存旧名会被静默忽略，只提示不报错）。
 
@@ -272,10 +278,8 @@ agent_created: true
 | 技能 | 何时转过去 |
 |---|---|
 | `sap-abap-bapi-usage` | ★ **BAPI 索引**：一个 BAPI 一个文件，索引表按名 / 按任务 / 按症状三路查 |
-| `sap-abap-prog-push-run` | 报表程序的推送、激活、运行、测试报告模板 |
-| `sap-ddic-object-ops` | 域/数据元素/表/结构的建与改操作步骤 |
+| `sap-abap-object-delivery` | ★ **对象交付主册**：推源码/激活/运行，域/数据元素/表/结构的建与改，建事务码与 GUI 状态批量登记（`$TMP` 报表调宿主 API） |
 | `sap-json-interface-mapping` | `name_mappings` 细节、三形态探针 |
-| `sap-tcode-cua-setup` | 建事务码、GUI 状态批量登记（两者同构：`$TMP` 报表调宿主 API） |
 | `sap-excel-io-ops` | Excel 进出两向：上传 dump 定位出错单元格、导出列映射判定 |
 
 > 项目侧约定（强制 ZH、瘦函数体+FORM、命名规范、交付四步）不在本技能，见你自己项目的作业总纲（写法参照仓库 `skills/examples/project-ops-template.md`）。

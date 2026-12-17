@@ -6,6 +6,51 @@
 
 ---
 
+## 2026-12-17 · 统一 CLI `abap` 与锁账本入仓（现场 11-24 的 W1 产出补入仓库）
+
+**问题**
+技能正文已经改用 `abap push prog ...` / `abap q ...` / `abap lock diag ...` 这类短命令，但仓库里没有 `abap` CLI，也没有它依赖的 `lock.js` / `activate_obj.js` / `push_clas_source_adt.js` / `lib/lockguard.js` / `push_prog_update.js`——照技能敲命令会找不到脚本。现场 `scripts/abap.js`（11-24 建、12-07 改）与 4 个依赖脚本都硬编码了本机路径 `/Users/<user>/Desktop/ABAP-AI`。
+
+**根因**
+CLI 是在现场工作区写的（代理模式，`ROOT` = 现场目录、`WORK` = `scripts/work/`），没做仓库的路径自适应；依赖脚本也是从现场脚本直接长出来的。
+
+**改法**
+- 入仓 `mcp/scripts/abap.js`（542 行）+ `lock.js`、`activate_obj.js`、`push_clas_source_adt.js`、`push_prog_update.js`、`lib/lockguard.js`，共 6 个文件
+- 路径全部改为自适应（与 `prep_object.js` 同款）：`REPO_ROOT` = `mcp/`，`MCP` = `mcp/src`，工作区根 `ROOT` 优先 `ABAP_WS`，否则向上找含 `env/` 或 `backup/` 的目录，最后回落 `mcp/src`；默认 env 在「工作区 `env/onprem/dev.env`」与「`mcp/src/env/onprem/dev.env`」间自动取存在的那个
+- CLI 的 `WORK` 改为 `__dirname`（`mcp/scripts/`），`resolveEnvFile` 支持工作区 / `mcp/src` 双布局
+- 文档：`mcp/scripts/README.md` 加「统一入口」段与 5 个脚本；`mcp/docs/04` 加 `abap` 小节与脚本清单；`README.md` 脚本数 18 → 23、公有云 4 → 6、路线 B 示例改用 `abap` 命令；顺带修 3 处过期的 `cd mcp/portable && npm install`
+
+**验证**
+- `node mcp/scripts/abap.js doctor`（`ABAP_WS=现场工作区`）全绿：env 三套 / 依赖可解析 / 10 个关键脚本在位 / 锁账本 94 条遗留锁给出 warn
+- `abap env` 正确打印脱敏后的 host/client/user；`abap push prog ... --dry` 参数翻译正确；非 `$TMP` 包缺 `--corr` 被 preflight 拒绝（exit 1）
+- 6 个文件 `node -c` 语法全过；`sync-check` 文档引用全部存在
+- 私有路径 / 真实账号零残留（`grep Desktop|yanghang|ED2|handdev|航哥` 为空）
+
+---
+
+## 2026-12-17 · 对象交付三册合一 `sap-abap-object-delivery`（现场 11-24 晚的更新补入仓库）
+
+**问题**
+`sap-abap-prog-push-run`（162 行 + 7 册）、`sap-ddic-object-ops`（191 行 + 4 册）、`sap-tcode-cua-setup`（494 行）三个技能分开挂着，实际作业时是同一件事的三段：推源码 → 建/改 DDIC → 配 TCODE 与 GUI 状态，共用同一条 ADT 链路（csrf → lock → PUT → unlock → activate）和同一套铁律。现场 2026-11-24 晚已合并为 `sap-abap-object-delivery`，仓库停在合并前状态，两边开始漂移。
+
+**根因**
+拆分按「写到哪类对象」切的，不是按「一次交付会不会一起出现」切的。合并只做在现场 `~/.workbuddy/skills/`，没回流仓库。
+
+**改法**
+- 新建 `skills/sap-abap-object-delivery/`：主册 343 行（§0 统一铁律：语言 ZH / 剥代理 / 假锁 / 集团切换 / 请求号双规则 / 200≠成功 / stateful 头；§1 推源码 → §2 DDIC → §3 事务码与 GUI 状态 → §4 运行验证 → §5 卡住速查 → §6 测试报告 → §7 相关技能），12 册 references（原 11 册迁入 + `tcode-cua-api.md` 由 `sap-tcode-cua-setup` 494 行下沉，只去 frontmatter 加一行定位说明）
+- 删除旧三目录；交叉引用 10 处同步（`README.md`、`skills/README.md`、`mcp/scripts/README.md`、`skills/examples/project-ops-template.md`、`sap-abap-bapi-usage` SKILL + `bdc-fallback.md`、`sap-abap-pitfalls` SKILL + `casebook.md`、`alv-cua.md`、`probe-e2e.md`）
+- 踩坑库补 6 条（从公有云技能摘要过来，症状速查表口径）：stateful 头 / 先 UNLOCK 再 ACTIVATE / URL 拼接伪权限错 / 形参 `TYPE p LENGTH` / 云版本禁 `WRITE ... TO` / `AT NEW` 已废弃
+- `sap-s4hana-cloud-adt-connect` 补 2026-12-17 两条：会话文件实际在 `$PROJ/env/s4cloud/.s4cloud-session`（`--cookie-file` 显式传）、行为池类实现走 `includes/implementations` + `push_class_include.py`
+- 发布版脱敏沿用既有口径：客户名→示例客户、ED2→DEV、ED2K9→DEVK9、handdev02→devuser、`~/Desktop/ABAP-AI`→`$PROJ`、`scripts/work/`→`mcp/scripts/`、`env/onprem/`→`mcp/src/env/onprem/`
+
+**验证**
+- 技能清单 8 → 6：bapi-usage / pitfalls / object-delivery / s4cloud / json-interface / excel-io
+- 全仓搜旧技能名零残留（仅本文件历史条目保留）；主册 12 个 references 链接全部存在
+- `sync-check`：文档引用全部存在、工具数 README 202 对 TOOLS.md 202
+- markdown 相对链接 263 条，`mcp/`、`skills/` 侧失效 0（14 条全在 `mcp/src/` 上游文档，既有问题）
+
+---
+
 ## 2026-11-24（三）· Excel 两个方向合并为 `sap-excel-io-ops`
 
 **问题**

@@ -451,7 +451,7 @@ WebGui 点新按钮报「无效脚本标识」。实测 13-48 已被基线标准
 
 **G8. DDIC 三交叉判定**
 `CheckStructure` 报「从数据库导入对象 X 时出错」只说明 ADT 资源读不出 ⇒ 以「激活返回 + 上层结构检查 + 探针运行」交叉为准。改结构行字段后引用它的 TTYP 会失效 ⇒ `ActivateObjects` 复活。`UpdateStructure` 对不存在的对象报 403（被翻成 CSRF 失败）⇒ 新对象必须 `CreateStructure`。`CreateTableType` 用 `row_type_name`；`DeleteTableType` 带 `transport_request`。字段一律 `data_type:"STRING"`；嵌套用 `structure_ref`、明细用 `table_ref`；建后核 `TADIR.MASTERLANG=1`。
-出处：sap-ddic-object-ops
+出处：sap-abap-object-delivery §2（DDIC）
 
 **G9. DDIC 结构字段名允许前导下划线**
 `_T00011` 建成并激活（`DD03L.FIELDNAME='_T00011'`、`DATATYPE=STRG`）。ADT 那句 *Names may consist only of A-Z "_" 0-9 (not leading)* 是**提示不是报错**。
