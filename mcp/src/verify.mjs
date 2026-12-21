@@ -25,7 +25,14 @@ for (const a of process.argv.slice(2)) {
 }
 
 const name = opts.name || 'mysystem';
-const envPath = opts['env-path'] || path.join(__dirname, 'env', `${name}.env`);
+const envPath = opts['env-path'] || (() => {
+  // install.mjs 固定写到 env/onprem/<name>.env；兼容早期平铺的 env/<name>.env
+  const inOnprem = path.join(__dirname, 'env', 'onprem', `${name}.env`);
+  const legacy = path.join(__dirname, 'env', `${name}.env`);
+  if (fs.existsSync(inOnprem)) return inOnprem;
+  if (fs.existsSync(legacy)) return legacy;
+  return inOnprem;
+})();
 const exposition = opts.exposition || 'readonly,high';
 
 if (!fs.existsSync(envPath)) {

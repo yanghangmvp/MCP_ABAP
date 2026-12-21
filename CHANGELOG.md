@@ -6,6 +6,28 @@
 
 ---
 
+## 2026-12-21 · 离线整合包（MCP 运行时 + 脚本 + 技能 + 文档）与 verify 默认路径修复
+
+**问题**
+README 一直写「到 Releases 页下载离线整包」，但 Releases 为空；本地 `mcp/releases/` 只有一个 11-24 的纯 MCP 便携包（只含 `bin/ dist/ node_modules/ install.mjs verify.mjs INSTALL.md TOOLS.md env 模板`），不含 23 个作业脚本、6 个技能和文档。拿到这个包的人只能接 MCP，`abap` CLI、技能里写的命令全部落空。另外按 INSTALL.md 第 3 步跑 `node verify.mjs --name=dev` 必报「找不到 env 文件」：`install.mjs` 写到 `env/onprem/<name>.env`，`verify.mjs` 默认读 `env/<name>.env`。
+
+**根因**
+便携包打包脚本 `pack-portable.mjs` 只认 `mcp/src/` 一块，设计目标是「只要 MCP」；脚本、技能、文档散在仓库另外两处，没有人把它们装进同一个包。verify 的默认路径写在「配置目录分家」（`env/onprem/`）之前，分家时只改了 install 没改 verify。
+
+**改法**
+- 产出 `mcp/releases/MCP_ABAP-offline-20261221.zip`（约 12 MB，不进 git）：目录按仓库布局摆放 —— `mcp/src/`（便携运行时，同 11-24 包）、`mcp/scripts/`（23 脚本 + `lib/` + `s4cloud/`）、`mcp/docs/`（6 篇）、`skills/`（6 技能 + `examples/`）、`README.md` `CHANGELOG.md` `LICENSE` `NOTICE.md`，外加根目录 `离线安装说明.md`
+- 布局与仓库一致（`mcp/scripts` 与 `mcp/src` 同级），`abap.js` 的 `REPO_ROOT=mcp/`、`MCP=mcp/src` 无需改动即可工作；只拷 `mcp/src/` 单独用也成立（等同旧便携包）
+- `mcp/src/verify.mjs`：默认 env 改为先找 `env/onprem/<name>.env`，找不到再回落 `env/<name>.env`
+- 文档：`README.md` 加「离线整合包」段并把「离线整包」行指向实际产物；`mcp/releases/README.md` 补两个包的清单与组装方式
+
+**验证**
+- `unzip -t` 通过；解压到空目录后 `node mcp/src/bin/mcp-abap-adt.js --version` → `7.0.3`
+- `ABAP_WS=<解压目录> node mcp/scripts/abap.js doctor`：依赖可解析、10 个关键脚本在位（env 未生成时按预期只报缺 env）
+- `node install.mjs --env-only --name=dev ...` 生成 `env/onprem/dev.env`（权限 600）→ `node verify.mjs --name=dev` → server 启动、212 工具（readonly,high）
+- 包内无真实凭据（仅 `*.example`），无 `.DS_Store` / `__MACOSX`；scripts / skills / docs 文件清单与仓库逐一对齐（104 / 43 / 6）
+
+---
+
 ## 2026-12-17 · 统一 CLI `abap` 与锁账本入仓（现场 11-24 的 W1 产出补入仓库）
 
 **问题**

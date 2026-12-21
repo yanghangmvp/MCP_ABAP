@@ -17,7 +17,7 @@
 | 层次 | 内容 | 位置 |
 |---|---|---|
 | MCP Server | 上游 `mcp-abap-adt` v7.0.3 的本地分支（dist 为真相源，含本地扩展），`readonly,high` 下 202 个工具（105 写 + 97 读，2026-11-24 实测；以 `tools/list` 为准） | `mcp/src/` |
-| 离线整包 | 含 `node_modules`，免 `npm install`、免外网，解压即用 | Releases 页附件 |
+| 离线整包 | 含 `node_modules`，免 `npm install`、免外网，解压即用：`MCP_ABAP-offline-<日期>.zip`（整合包：MCP + 脚本 + 技能 + 文档）/ `mcp-abap-adt-portable-local-<日期>.zip`（仅 MCP） | Releases 页附件 / `mcp/releases/` |
 | 一键安装 | 生成 env（权限 600）+ 合并 `~/.workbuddy/mcp.json`（改动前自动备份） | `mcp/src/install.mjs` |
 | 自检 | 验证 server 启动 / 工具数量 / 到 SAP 的端到端 SQL | `mcp/src/verify.mjs` |
 | 作业脚本 | 23 个 ADT 直连脚本：统一 CLI `abap`（get/push/text/act/lock/q/run/dumps/doctor）、回读源码、推源码、推文本元素、激活、查 dump、删探针、CUA 登记、E2E 探针生成、锁账本 | `mcp/scripts/` |
@@ -34,9 +34,26 @@
 
 ---
 
+## 离线整合包：不想 clone、或目标机没外网
+
+`MCP_ABAP-offline-<日期>.zip`（约 12 MB）：MCP 运行时（含 `node_modules`）+ 23 个作业脚本 + 6 个技能 + 6 篇文档，**免 `npm install`、免外网，解压即用**。目录与仓库一致：
+
+```
+MCP_ABAP-offline-20261221/
+├── 离线安装说明.md        ← 先看这个
+├── mcp/src/               便携运行时（bin / dist / node_modules / install.mjs / verify.mjs / env 模板）
+├── mcp/scripts/           23 个脚本（abap.js 统一 CLI、lib/ 锁账本、s4cloud/ 公有云）
+├── mcp/docs/              6 篇经验文档
+└── skills/                6 个技能 + examples/
+```
+
+解压到固定短路径 → `cd mcp/src && node install.mjs --name=dev ...` → 重启 WorkBuddy 点「信任」。只想要 MCP、不要脚本和技能时，单拷 `mcp/src/` 也能用（等同下面的便携包）。
+
+---
+
 ## 路线 A：只要 MCP，最快上线（推荐）
 
-1. 到仓库 **Releases** 页下载 `mcp-abap-adt-portable-local-<日期>.zip`（约 11 MB，含 node_modules）。
+1. 到仓库 **Releases** 页（或 `mcp/releases/`）取 `mcp-abap-adt-portable-local-<日期>.zip`（约 11 MB，含 node_modules）。
 2. 解压到**固定的短路径**，解压后不要再挪动（配置里写的是绝对路径）：
    - Windows：`C:\tools\mcp-abap-adt\`
    - macOS / Linux：`~/tools/mcp-abap-adt/`
